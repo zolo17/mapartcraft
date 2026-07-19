@@ -376,7 +376,8 @@ class Map_NBT {
       case MapModes.SCHEMATIC_NBT.staircaseModes.CLASSIC.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.UPWARDS_ONLY.uniqueId:
-      case MapModes.SCHEMATIC_NBT.staircaseModes.REVERSE_UPWARDS_ONLY.uniqueId: {
+      case MapModes.SCHEMATIC_NBT.staircaseModes.REVERSE_UPWARDS_ONLY.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK_LIGHT.uniqueId: {
         // this doesn't matter
         // in the classic case each column is later adjusted to have its global minimum at y = 0 so the map has a common base / is as short as possible
         // in the valley case valleys are pulled down to y = 0
@@ -388,9 +389,15 @@ class Map_NBT {
         currentHeight = 1 + mapColoursLayoutColumn.length;
         break;
       }
-      case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_LIGHT.uniqueId: {
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_LIGHT.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId: {
         // staircase ascends from noobline southwards
         currentHeight = 1;
+        break;
+      }
+      case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId: {
+        // staircase descends from noobline southwards, same as FULL_DARK
+        currentHeight = 1 + mapColoursLayoutColumn.length;
         break;
       }
       default: {
@@ -426,7 +433,23 @@ class Map_NBT {
         }
       }
 
-      physicalColumn.push(this.returnPhysicalBlock(columnNumber, currentHeight, rowNumber + 1, coloursLayoutBlock.colourSetId));
+      // STACKED_LIGHT/STACKED_DARK each only paint the pixels whose winning
+      // tone belongs to that layer; the other layer's cells are left with no
+      // block at all (air), letting the map render see through to whichever
+      // physical canvas is stacked underneath. Height bookkeeping above still
+      // advances for every row regardless (same as FULL_DARK_LIGHT), so the
+      // two exports stay in lock-step even though only half their rows emit.
+      const isStackedLayer =
+        optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId ||
+        optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId;
+      const ownsThisPixel =
+        !isStackedLayer ||
+        (optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId && coloursLayoutBlock.tone === "light") ||
+        (optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId && coloursLayoutBlock.tone === "dark");
+
+      if (ownsThisPixel) {
+        physicalColumn.push(this.returnPhysicalBlock(columnNumber, currentHeight, rowNumber + 1, coloursLayoutBlock.colourSetId));
+      }
       // the + 1 is because the noobline offsets everything South one block
 
       // read docs/supportBlocks.md to know how this works
@@ -619,6 +642,7 @@ class Map_NBT {
         }
         break;
       }
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK_LIGHT.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.CLASSIC.uniqueId: {
         // make sure the column's global minimum is at y = 0; doing this for every column gives the map a common base.
         const columnMinimumY = physicalColumn.reduce((a, b) => (a.pos.value.value[1] < b.pos.value.value[1] ? a : b)).pos.value.value[1];
@@ -629,7 +653,10 @@ class Map_NBT {
       }
       case MapModes.SCHEMATIC_NBT.staircaseModes.OFF.uniqueId:
       case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK.uniqueId:
-      case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_LIGHT.uniqueId: {
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_LIGHT.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId: {
+        // already monotonic from a fixed start (currentHeight init above), no pull-to-zero needed
         break;
       }
       default: {

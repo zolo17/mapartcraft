@@ -141,6 +141,15 @@ class MapPreview extends Component {
             coloursRGB_colourSet.push(colourSet.tonesRGB.light);
           break;
         }
+        case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK_LIGHT.uniqueId:
+        case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId:
+        case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId: {
+          if (!disabledTones[colourSetId].has("dark"))
+            coloursRGB_colourSet.push(colourSet.tonesRGB.dark);
+          if (!disabledTones[colourSetId].has("light"))
+            coloursRGB_colourSet.push(colourSet.tonesRGB.light);
+          break;
+        }
         case MapModes.MAPDAT.staircaseModes.FULL_UNOBTAINABLE.uniqueId: {
           if (!disabledTones[colourSetId].has("unobtainable"))
             coloursRGB_colourSet.push(colourSet.tonesRGB.unobtainable);

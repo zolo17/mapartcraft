@@ -33,6 +33,24 @@
         "toneKeys": ["light"],
         "extra": true
       },
+      "FULL_DARK_LIGHT": {
+        "uniqueId": 15,
+        "localeKey": "MAP-SETTINGS/3D/FULL-DARK-LIGHT",
+        "toneKeys": ["dark", "light"],
+        "extra": true
+      },
+      "STACKED_LIGHT": {
+        "uniqueId": 16,
+        "localeKey": "MAP-SETTINGS/3D/STACKED-LIGHT",
+        "toneKeys": ["dark", "light"],
+        "extra": true
+      },
+      "STACKED_DARK": {
+        "uniqueId": 17,
+        "localeKey": "MAP-SETTINGS/3D/STACKED-DARK",
+        "toneKeys": ["dark", "light"],
+        "extra": true
+      },
       "REVERSE_UPWARDS_ONLY": {
         "uniqueId": 12,
         "localeKey": "MAP-SETTINGS/3D/REVERSE-UPWARDS-ONLY",

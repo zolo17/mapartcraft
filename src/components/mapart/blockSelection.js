@@ -52,6 +52,12 @@ class BlockSelection extends Component {
         background = this.cssRGB(colourSet.tonesRGB.light);
         break;
       }
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK_LIGHT.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId: {
+        background = `linear-gradient(${this.cssRGB(colourSet.tonesRGB.dark)} 50%, ${this.cssRGB(colourSet.tonesRGB.light)} 50%)`;
+        break;
+      }
       case MapModes.MAPDAT.staircaseModes.FULL_UNOBTAINABLE.uniqueId: {
         background = this.cssRGB(colourSet.tonesRGB.unobtainable);
         break;
@@ -185,6 +191,39 @@ class BlockSelection extends Component {
                   background: this.cssRGB(colourSet.tonesRGB.normal),
                   cursor: "pointer",
                   ...(!disabledTones[colourSetId].has("normal") && {
+                    filter: "drop-shadow(0 0 4px #658968)"
+                  })
+                }}
+              />
+            </Tooltip>
+          </React.Fragment>
+        );
+      case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK_LIGHT.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId:
+      case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId:
+        return (
+          <React.Fragment>
+            <Tooltip tooltipText="DARK SHADE">
+              <div
+                className="colourSetBox"
+                onClick={() => onToggleColourTone(colourSetId, "dark")}
+                style={{
+                  background: this.cssRGB(colourSet.tonesRGB.dark),
+                  cursor: "pointer",
+                  ...(!disabledTones[colourSetId].has("dark") && {
+                    filter: "drop-shadow(0 0 4px #658968)"
+                  })
+                }}
+              />
+            </Tooltip>
+            <Tooltip tooltipText="BRIGHT SHADE">
+              <div
+                className="colourSetBox"
+                onClick={() => onToggleColourTone(colourSetId, "light")}
+                style={{
+                  background: this.cssRGB(colourSet.tonesRGB.light),
+                  cursor: "pointer",
+                  ...(!disabledTones[colourSetId].has("light") && {
                     filter: "drop-shadow(0 0 4px #658968)"
                   })
                 }}

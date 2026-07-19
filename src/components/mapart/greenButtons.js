@@ -105,7 +105,14 @@ class GreenButtons extends Component {
             }
           } else {
             const downloadBlob = new Blob([NBT_Array_gzipped], { type: "application/x-minecraft-level" });
-            downloadBlobFile(downloadBlob, `${uploadedImage_baseFilename}.nbt`);
+            // STACKED_LIGHT/STACKED_DARK each produce a half-populated canvas meant to be
+            // built as two physically stacked structures — suffix the filename so both
+            // downloads (one per mode, one click each) don't collide/overwrite each other.
+            const stackedSuffix =
+              optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId ? "_light"
+              : optionValue_staircasing === MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId ? "_dark"
+              : "";
+            downloadBlobFile(downloadBlob, `${uploadedImage_baseFilename}${stackedSuffix}.nbt`);
           }
           break;
         }
