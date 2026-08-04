@@ -1,6 +1,3 @@
-// eslint-disable-next-line import/no-anonymous-default-export
-// eslint-disable-next-line no-restricted-globals
-
 export default function NBTWorker (args) {
 
 // begin variables passed in onmessage
@@ -554,7 +551,6 @@ class Map_NBT {
               }
               // falls through
             }
-            // eslint-disable-next-line no-fallthrough
             default: {
               physicalColumn.push(this.returnPhysicalBlock(columnNumber, previousHeight - 1, rowNumber, "NOOBLINE_SCAFFOLD"));
               const coloursLayoutBlock_inQuestion = mapColoursLayoutColumn[rowNumber - 1];

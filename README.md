@@ -4,18 +4,21 @@ A Minecraft mapart schematic and map.dat generator, designed to be feasible for 
 
 # Requirements
 
-MapartCraft is a static website written in ReactJS; running and building requires NPM / Node. Extra scripts in `tools` are written in Python3. `tools/addColoursJSONBlock.py` optionally uses [ImageMagick](https://imagemagick.org/) to manage `src/images/textures.png`.
+MapartCraft is a static website written in ReactJS and built with [Vite](https://vite.dev/); running and building requires Node 20.19+ (or 22.12+) and NPM. Extra scripts in `tools` are written in Python3. `tools/addColoursJSONBlock.py` optionally uses [ImageMagick](https://imagemagick.org/) to manage `src/images/textures.png`.
 
 # Building
 
 1. Acquire packages with `npm install`.
-2. Build using `npm run build`, or run a debug version with `npm run start`.
-3. Alternatively use the shell script `build.sh` for deployment on Linux. This will also copy a `.htaccess` file to the build folder for use with Apache.
+2. Build using `npm run build`. The output is written to `build/`.
+3. Run a dev server with `npm run start` (or `npm run dev`), then open <http://localhost:3000/mapartcraft/> — note the `/mapartcraft/` path, which matches the configured base path.
+4. Preview a production build locally with `npm run preview`.
+5. Lint with `npm run lint`.
+6. Alternatively use the shell script `build.sh` for deployment on Linux. This will also copy a `.htaccess` file to the build folder for use with Apache.
 
-The default build settings assume the app is being hosted at https://YOUR-SITE-HERE.com/mapartcraft. To change the folder from which the site is hosted modify the following:
+The default build settings assume the app is being hosted at https://YOUR-SITE-HERE.com/mapartcraft. To change the folder from which the site is hosted, modify all three of the following so they stay in sync:
 
-- `homepage` in `package.json`
-- `basename` in the Router in `src/app.js`
+- `base` in `vite.config.js` (with a trailing slash, e.g. `"/mapartcraft/"`)
+- `basename` in the Router in `src/index.jsx` (no trailing slash, e.g. `"/mapartcraft"`)
 - The `RewriteRule` in `buildSources/apache/.htaccess` if using Apache
 
 # Usage

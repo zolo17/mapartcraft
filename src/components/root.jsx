@@ -18,6 +18,10 @@ class Root extends Component {
     super(props);
 
     //show warning when using Edge
+    // The /*@cc_on!@*/ comment is conditional compilation: old IE parses it as
+    // code and negates the `false`, every other engine treats it as a comment.
+    // The constant left-hand side is therefore intentional.
+    // eslint-disable-next-line no-constant-binary-expression
     if (!(/*@cc_on!@*/ (false || !!document["documentMode"])) && !!window["StyleMedia"]) {
       this.state.displayingEdgeWarning = true;
     }
