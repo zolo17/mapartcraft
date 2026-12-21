@@ -67,7 +67,6 @@ class MapPreview extends Component {
       prevProps.coloursJSON === newProps.coloursJSON,
       prevProps.selectedBlocks === newProps.selectedBlocks,
       prevProps.disabledTones === newProps.disabledTones,
-      prevProps.optionValue_modeNBTOrMapdat === newProps.optionValue_modeNBTOrMapdat,
       prevProps.optionValue_mapSize_x === newProps.optionValue_mapSize_x,
       prevProps.optionValue_mapSize_y === newProps.optionValue_mapSize_y,
       prevProps.optionValue_cropImage === newProps.optionValue_cropImage,
@@ -76,8 +75,6 @@ class MapPreview extends Component {
       prevProps.optionValue_cropImage_percent_y === newProps.optionValue_cropImage_percent_y,
       prevProps.optionValue_staircasing === newProps.optionValue_staircasing,
       prevProps.optionValue_whereSupportBlocks === newProps.optionValue_whereSupportBlocks,
-      prevProps.optionValue_transparency === newProps.optionValue_transparency,
-      prevProps.optionValue_transparencyTolerance === newProps.optionValue_transparencyTolerance,
       prevProps.optionValue_betterColour === newProps.optionValue_betterColour,
       prevProps.optionValue_dithering === newProps.optionValue_dithering,
       prevProps.optionValue_dithering_propagation_red === newProps.optionValue_dithering_propagation_red,
@@ -121,58 +118,16 @@ class MapPreview extends Component {
       }
       let coloursRGB_colourSet = [];
       switch (optionValue_staircasing) {
-        case MapModes.SCHEMATIC_NBT.staircaseModes.OFF.uniqueId:
-        case MapModes.SCHEMATIC_NBT.staircaseModes.CLASSIC.uniqueId:
-        case MapModes.SCHEMATIC_NBT.staircaseModes.VALLEY.uniqueId:
-        case MapModes.MAPDAT.staircaseModes.OFF.uniqueId: {
-          if (!disabledTones[colourSetId].has("normal"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.normal);
-          break;
-        }
-        case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK.uniqueId:
-        case MapModes.MAPDAT.staircaseModes.FULL_DARK.uniqueId: {
-          if (!disabledTones[colourSetId].has("dark"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.dark);
-          break;
-        }
-        case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_LIGHT.uniqueId:
-        case MapModes.MAPDAT.staircaseModes.FULL_LIGHT.uniqueId: {
+        case MapModes.SCHEMATIC_NBT.staircaseModes.TUSK16.uniqueId: {
           if (!disabledTones[colourSetId].has("light"))
             coloursRGB_colourSet.push(colourSet.tonesRGB.light);
           break;
         }
-        case MapModes.SCHEMATIC_NBT.staircaseModes.FULL_DARK_LIGHT.uniqueId:
-        case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_LIGHT.uniqueId:
-        case MapModes.SCHEMATIC_NBT.staircaseModes.STACKED_DARK.uniqueId: {
+        case MapModes.SCHEMATIC_NBT.staircaseModes.TUSK32.uniqueId: {
           if (!disabledTones[colourSetId].has("dark"))
             coloursRGB_colourSet.push(colourSet.tonesRGB.dark);
           if (!disabledTones[colourSetId].has("light"))
             coloursRGB_colourSet.push(colourSet.tonesRGB.light);
-          break;
-        }
-        case MapModes.MAPDAT.staircaseModes.FULL_UNOBTAINABLE.uniqueId: {
-          if (!disabledTones[colourSetId].has("unobtainable"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.unobtainable);
-          break;
-        }
-        case MapModes.MAPDAT.staircaseModes.ON.uniqueId: {
-          if (!disabledTones[colourSetId].has("dark"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.dark);
-          if (!disabledTones[colourSetId].has("normal"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.normal);
-          if (!disabledTones[colourSetId].has("light"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.light);
-          break;
-        }
-        case MapModes.MAPDAT.staircaseModes.ON_UNOBTAINABLE.uniqueId: {
-          if (!disabledTones[colourSetId].has("dark"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.dark);
-          if (!disabledTones[colourSetId].has("normal"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.normal);
-          if (!disabledTones[colourSetId].has("light"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.light);
-          if (!disabledTones[colourSetId].has("unobtainable"))
-            coloursRGB_colourSet.push(colourSet.tonesRGB.unobtainable);
           break;
         }
         default: {
@@ -297,20 +252,15 @@ class MapPreview extends Component {
       coloursJSON,
       selectedBlocks,
       disabledTones,
-      optionValue_modeNBTOrMapdat,
       optionValue_mapSize_x,
       optionValue_mapSize_y,
       optionValue_staircasing,
       optionValue_whereSupportBlocks,
-      optionValue_transparency,
-      optionValue_transparencyTolerance,
       optionValue_betterColour,
       optionValue_dithering,
       optionValue_dithering_propagation_red,
       optionValue_dithering_propagation_green,
       optionValue_dithering_propagation_blue,
-      onGetMapMaterials,
-      onMapPreviewWorker_begin,
     } = this.props;
     const ctx_source = canvasRef_source.current.getContext("2d");
     const canvasImageData = ctx_source.getImageData(0, 0, ctx_source.canvas.width, ctx_source.canvas.height);
@@ -323,16 +273,10 @@ class MapPreview extends Component {
         const ctx_display = canvasRef_display.current.getContext("2d");
         ctx_display.putImageData(e.data.body.pixels, 0, 0);
         this.setState({ workerProgress: 1 });
-        onGetMapMaterials({
-          pixelsData: e.data.body.pixels.data,
-          maps: e.data.body.maps,
-          currentSelectedBlocks: e.data.body.currentSelectedBlocks,
-        });
       } else if (e.data.head === "PROGRESS_REPORT") {
         this.setState({ workerProgress: e.data.body });
       }
     };
-    onMapPreviewWorker_begin();
     this.mapCanvasWorker.postMessage({
       head: "PIXELS",
       body: {
@@ -344,13 +288,10 @@ class MapPreview extends Component {
         canvasImageData: canvasImageData,
         selectedBlocks: selectedBlocks,
         disabledTones: disabledTones,
-        optionValue_modeNBTOrMapdat: optionValue_modeNBTOrMapdat,
         optionValue_mapSize_x: optionValue_mapSize_x,
         optionValue_mapSize_y: optionValue_mapSize_y,
         optionValue_staircasing: optionValue_staircasing,
         optionValue_whereSupportBlocks: optionValue_whereSupportBlocks,
-        optionValue_transparency: optionValue_transparency,
-        optionValue_transparencyTolerance: optionValue_transparencyTolerance,
         optionValue_betterColour: optionValue_betterColour,
         optionValue_dithering: optionValue_dithering,
         optionValue_dithering_propagation_red: optionValue_dithering_propagation_red,

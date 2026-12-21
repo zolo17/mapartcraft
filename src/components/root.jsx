@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 
-import Header from "./header";
 import Languages from "./languages";
 import MapartController from "./mapart/mapartController";
 
@@ -10,7 +9,6 @@ import "./root.css";
 
 class Root extends Component {
   state = {
-    displayingCorruptedPresetWarning: false,
     displayingEdgeWarning: false,
   };
 
@@ -53,38 +51,21 @@ class Root extends Component {
     this.setState({ displayingEdgeWarning: false });
   };
 
-  onCorruptedPresetWarningButtonClick = () => {
-    this.setState({ displayingCorruptedPresetWarning: false });
-  };
-
-  showCorruptedPresetWarning = () => {
-    this.setState({ displayingCorruptedPresetWarning: true });
-  };
-
   render() {
-    const { displayingCorruptedPresetWarning, displayingEdgeWarning } = this.state;
+    const { displayingEdgeWarning } = this.state;
     return (
       <React.Fragment>
         <div className="titleAndLanguages">
-          <span><h1>MapartCraft</h1>{this.props.match.params.countryCode && this.props.match.params.countryCode !== "en" && <small>{this.getLocaleString("TRANSLATION/CREDITS")}</small>}</span>
+          <span><h1>Tusk Mapartcraft</h1>{this.props.match.params.countryCode && this.props.match.params.countryCode !== "en" && <small>{this.getLocaleString("TRANSLATION/CREDITS")}</small>}</span>
           <Languages />
         </div>
-        <Header getLocaleString={this.getLocaleString} countryCode={this.props.match.params.countryCode} />
-        <MapartController getLocaleString={this.getLocaleString} onCorruptedPreset={this.showCorruptedPresetWarning} />
+        <MapartController getLocaleString={this.getLocaleString} />
         <div className="fixedMessages">
           {displayingEdgeWarning ? (
             <div className="fixedMessage">
               <p>{this.getLocaleString("EDGE-WARNING").replace("\\n", "\n")}</p>
               <button type="button" onClick={this.onEdgeWarningButtonClick}>
                 ✔️
-              </button>
-            </div>
-          ) : null}
-          {displayingCorruptedPresetWarning ? (
-            <div className="fixedMessage">
-              <p>{this.getLocaleString("BLOCK-SELECTION/PRESETS/IMPORT-ERROR-CORRUPTED")}</p>
-              <button type="button" onClick={this.onCorruptedPresetWarningButtonClick}>
-                ❗
               </button>
             </div>
           ) : null}
