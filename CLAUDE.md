@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-MapartCraft converts an uploaded image into Minecraft mapart — either a schematic (`.nbt`) to build in-world, or `map.dat` files to drop into a world save. It is a purely client-side static site; there is no backend. All image quantisation, dithering, and NBT serialisation happen in the browser.
+Tusk Mapartcraft is a fork of MapartCraft, stripped down to a **preview-only tool for carpet mapart**. You upload an image and it shows the image quantised to the 16 dyed-carpet map colours. The only download is a Paint.NET palette file (`.txt`) of the active colours. It is a purely client-side static site with no backend; all quantisation and dithering happen in the browser.
+
+The upstream features have been removed: NBT schematic and `map.dat` export, presets and share links, custom blocks, the support-block settings, the materials list, the 2D/3D "view online" viewers, the header and the FAQ. Don't assume upstream MapartCraft code or docs still apply.
 
 ## Commands
 
@@ -17,21 +19,23 @@ npm run lint       # ESLint 9 flat config
 ./build.sh         # Linux deploy: npm run build + copy .htaccess + fix permissions
 ```
 
-The dev server serves the app at **http://localhost:3000/mapartcraft/**, not at `/`. The `/mapartcraft/` path is required — see the base path contract below.
+The dev server serves the app at **<http://localhost:3000/mapartcraft/>**, not at `/`. The `/mapartcraft/` path is required — see the base path contract below.
 
 **There are no tests.** No test files, no test runner, no `npm test` script. CI (`.github/workflows/main.yml`) only builds and deploys to GitHub Pages; it runs neither lint nor tests, and uses Bun rather than npm.
 
+`jszip`, `pako` and `three` are still listed in `package.json` but nothing imports them any more; they were used by the removed export and 3D-viewer code.
+
 ### Python tools
 
-`tools/*.py` are standalone maintenance scripts (stdlib only, no requirements file) for editing the JSON data files — adding blocks, colour sets, Minecraft versions, locale languages, and locale strings. They resolve paths like `../src/components/mapart/json/coloursJSON.json`, so **they must be run with `tools/` as the working directory.**
+`tools/*.py` are standalone maintenance scripts (stdlib only, no requirements file) for editing the JSON data files — adding blocks, colour sets, Minecraft versions, locale languages, and locale strings. They resolve paths like `../src/components/mapart/json/coloursJSON.json`, so **they must be run with `tools/` as the working directory.** `tools/createTestPaletteNBT.js` is an upstream leftover from the removed NBT export.
 
 ## Architecture
 
 ### Build setup constraints
 
 - Vite, migrated off Create React App. React 17 class components throughout (`ReactDOM.render`, not `createRoot`), react-router v5.
-- **JSX must live in `.jsx` files.** Vite's esbuild will not parse JSX inside `.js`. `vite.config.js` deliberately scopes `@vitejs/plugin-react` to `**/*.jsx` to keep Babel and react-refresh away from the worker files.
-- **The automatic JSX runtime is required, not optional.** `faq.jsx` and `bufferedNumberInput.jsx` use JSX without importing React. Setting `jsxRuntime: "classic"` would break them at runtime.
+- **JSX must live in `.jsx` files.** Vite's esbuild will not parse JSX inside `.js`. `vite.config.js` deliberately scopes `@vitejs/plugin-react` to `**/*.jsx` to keep Babel and react-refresh away from the worker file.
+- **The automatic JSX runtime is required, not optional.** `bufferedNumberInput.jsx` uses JSX without importing React. Setting `jsxRuntime: "classic"` would break it at runtime.
 - `build.outDir` is pinned to `build/` (Vite's default is `dist`). `build.sh`, the Pages workflow's `mv build mapartcraft`, and `.gitignore` all hardcode that name.
 - `package-lock.json` is gitignored, so CI resolves `^` ranges fresh on every deploy.
 
@@ -47,9 +51,9 @@ The app is served from a subdirectory. Three places must stay in sync, and they 
 
 `index.html` lives at the repo root (Vite requirement) and uses `%BASE_URL%` — which expands *with* a trailing slash, unlike CRA's old `%PUBLIC_URL%`.
 
-### Web Workers — read this before touching `src/components/mapart/workers/`
+### The Web Worker — read this before touching `src/components/mapart/workers/`
 
-The two heavy workers are **not** normal module workers. `worker-builder.js` takes an imported function, calls `.toString()` on it, slices out the text between the first `{` and last `}`, and runs that string from a Blob URL:
+`mapCanvas.js` is the only worker, and it is **not** a normal module worker. `worker-builder.js` takes the imported function, calls `.toString()` on it, slices out the text between the first `{` and last `}`, and runs that string from a Blob URL:
 
 ```js
 let code = worker.toString();
@@ -59,49 +63,59 @@ return new Worker(URL.createObjectURL(new Blob([code], { type: "application/java
 
 Consequences that are easy to violate by accident:
 
-- **`nbt.js` and `mapCanvas.js` bodies must stay entirely self-contained.** They may not import anything or reference any module-scope binding. All state is `var`s declared at the top of the body; all I/O goes through the global `onmessage` / `postMessage`.
-- **Nothing in the build may inject a module-scope helper.** If a transform emits `__name`, `__publicField`, or a spread/iterator helper that the body references, the worker breaks — and only in production, because dev is unminified. `nbt.js` declares three `class`es inside its body, which is exactly the construct that triggers this.
-- Therefore `vite.config.js` sets `esbuild.keepNames: false` and deliberately **does not set `build.target`** (Vite's default needs no syntax lowering). Do not lower the target, do not add `@vitejs/plugin-legacy`, and do not remove the `browserslist`-shaped constraint by reintroducing one.
-- The bodies run as classic sloppy-mode scripts, so the bare `onmessage = ...` assignments are legal. Converting to `{ type: "module" }` workers would require `self.onmessage` instead.
+- **The `mapCanvas.js` body must stay entirely self-contained.** It may not import anything or reference any module-scope binding. All state is `var`s declared at the top of the body; all I/O goes through the global `onmessage` / `postMessage`. Lookup tables such as `MapModes` and `coloursJSON` are passed in through the message body, not imported.
+- **Nothing in the build may inject a module-scope helper.** If a transform emits `__name`, `__publicField`, or a spread/iterator helper that the body references, the worker breaks — and only in production, because dev is unminified. Declaring a `class` inside the body is exactly the construct that triggers this (the removed `nbt.js` worker had three).
+- Therefore `vite.config.js` sets `esbuild.keepNames: false` and deliberately **does not set `build.target`** (Vite's default needs no syntax lowering). Do not lower the target and do not add `@vitejs/plugin-legacy`.
+- The body runs as a classic sloppy-mode script, so the bare `onmessage = ...` assignment is legal. Converting to a `{ type: "module" }` worker would require `self.onmessage` instead.
 
-After changing anything in the build config or these files, verify against a **production** build (`npm run build && npm run preview`) by generating a preview and downloading an NBT — a dev-server check will pass even when production is broken.
+After changing anything in the build config or the worker, verify against a **production** build (`npm run build && npm run preview`) by uploading an image and checking the preview renders — a dev-server check will pass even when production is broken.
 
 ### Data flow
 
-`mapartController.jsx` is the single stateful hub (~1000 lines). It owns every `optionValue_*` setting, the selected blocks, the uploaded image, and the computed materials, and passes them plus `getLocaleString` down as props. The children (`BlockSelection`, `MapPreview`, `MapSettings`, `GreenButtons`, `Materials`, the two `ViewOnline*` views) are largely presentational and call handlers passed from the controller.
+`mapartController.jsx` is the single stateful hub. It owns every `optionValue_*` / `preProcessingValue_*` setting, `selectedBlocks`, `disabledTones`, and the uploaded image, and passes them plus `getLocaleString` down as props to three largely presentational children:
 
-The pipeline runs in two worker stages:
+- **`BlockSelection`** — the carpet grid, "Select all" / "Select none", per-tone toggles (Tusk32 only), and the Paint.NET palette button.
+- **`MapPreview`** — crops the image onto a source canvas, runs the worker, and draws the result.
+- **`MapSettings`** — MC version, map size, crop, grid overlay, staircasing, colour method, dithering, and preprocessing.
 
-1. **`mapCanvas.js`** — receives `PIXELS` with the raw image data plus all settings; quantises to the Minecraft block palette (dithering, colour method, staircasing tones), and replies `PIXELS_MATERIALS_CURRENTSELECTEDBLOCKS` with rewritten pixel data, per-map materials counts, and support-block counts. Emits `PROGRESS_REPORT` per column.
-2. **`nbt.js`** — receives the stage-1 output plus a `CREATE_NBT_JOINED` / `CREATE_NBT_SPLIT` / `CREATE_MAPDAT_SPLIT` / `CREATE_MAPDAT_SPLIT_ZIP` / `CREATE_NBT_JOINED_FOR_VIEW_ONLINE` head, and serialises to NBT or `map.dat` bytes. Replies `NBT_ARRAY` or `MAPDAT_BYTES[_ZIP]`.
+`MapPreview` posts `PIXELS` to `mapCanvas.js` with the raw image data and settings. The worker quantises to the selected palette (colour method, dithering, staircasing tones), emits `PROGRESS_REPORT` per column, and replies `PIXELS_MATERIALS_CURRENTSELECTEDBLOCKS`. Only `body.pixels` is used now; `body.maps` (per-map materials and support-block counts) is still computed but nothing reads it.
 
-`nbtReader.js` is the inverse path, used to load an existing schematic back into the 3D/2D viewers.
+### The carpet palette and staircasing modes
+
+- `carpets.js` exports `getCarpetBlockIds(coloursJSON)`, which returns `{ colourSetId: blockId }` for the 16 dyed carpets (colour sets 13–28, the wool colours). It matches on `displayName` ending in `" Carpet"` and skips anything containing `"Moss"`, because Moss Carpet and Pale Moss Carpet sit in the Green and Light Gray colour sets. Renaming a carpet's `displayName` in `coloursJSON.json` will silently drop it from the palette.
+- `selectedBlocks` always has an entry for **every** colour set. Non-carpet sets are permanently `"-1"` (unselected), and the worker only uses sets whose value is not `"-1"`.
+- `mapModes.json` now has only `SCHEMATIC_NBT`, with two staircase modes:
+  - **`TUSK16`** (`uniqueId` 4, the old Full Light) uses `toneKeys: ["light"]`. This is the default.
+  - **`TUSK32`** (`uniqueId` 15, the old Full Dark+Light) uses `toneKeys: ["dark", "light"]`.
+
+  The `uniqueId`s were kept from upstream. `BlockSelection`, `MapPreview` and `MapSettings` all `switch` on them, so a new mode needs a case in each.
+- `disabledTones` (`{ colourSetId: Set<tone> }`) lets the user turn off individual shades in Tusk32. The worker skips disabled tones when building the palette.
+- `optionValue_whereSupportBlocks` is pinned to `NONE` and has no UI. The support-block counting code in `mapCanvas.js` still runs; `docs/supportBlocks.md` describes it, but it has no visible effect.
 
 ### The colours data model
 
-`src/components/mapart/json/coloursJSON.json` is the heart of the app. `docs/example_coloursJSON.jsonc` is an annotated walkthrough — read it before editing.
+`src/components/mapart/json/coloursJSON.json` is unchanged from upstream and still describes every map colour, not just carpets. `docs/example_coloursJSON.jsonc` is an annotated walkthrough.
 
-- A **colourSet** (keyed `"0"`–`"63"`) is a group of blocks that render as the same map colour. It carries `tonesRGB` for the four tones: `dark` / `normal` / `light` (staircasing) and `unobtainable` (map.dat only).
-- Within a colourSet, each **block** has `validVersions`, `supportBlockMandatory`, `flammable` (currently unused), and `presetIndex`.
-- `validVersions` maps a Minecraft version to `{ NBTName, NBTArgs }`, or to the string `"&1.13.2"` meaning "same as that version". Consumers resolve this with `blockNBTData.slice(1)` — see `nbt.js` and `materials.jsx`.
-- **`blockId` and `presetIndex` are different keys and must not be conflated.** `blockId` only controls display order in the block selector and matches the block's horizontal position in `textures.png`, so it may be reordered freely. `presetIndex` is the stable identifier encoded into preset URLs and cookies, and must never change for an existing block or old presets break. Custom user-added blocks use the sentinel `presetIndex: "CUSTOM"` and are excluded from preset export.
+- A **colourSet** (keyed `"0"`–`"61"`) is a group of blocks that render as the same map colour. It carries `tonesRGB` for four tones: `dark` / `normal` / `light` and `unobtainable`. Only `dark` and `light` are reachable in this app. Set `"61"` is Air, with placeholder RGB `(-100, -100, -100)`.
+- Within a colourSet, each **block** has `displayName`, `validVersions` (a Minecraft version mapped to `{ NBTName, NBTArgs }` or to `"&<version>"` meaning "same as that version"), `supportBlockMandatory`, `flammable`, and `presetIndex`. `validVersions` keys decide which carpets appear for the selected MC version.
+- `blockId` controls display order and matches the block's horizontal position in `textures.png`. `presetIndex` is no longer used for presets; `blockImage.jsx` only checks it for the `"CUSTOM"` sentinel. Leave both alone so the file stays mergeable with upstream.
 
 `src/images/textures.png` is a 32×32px sprite grid: row = colourSetId, column = blockId, with a 65th row of extra UI textures (see `docs/textures.png.md`). `blockImage.jsx` renders blocks by background-position offsets into this sheet.
 
-`supportedVersions.json` maps version keys to `{ MCVersion, NBTVersion }` (the NBT data version written into output files).
+`supportedVersions.json` maps version keys to `{ MCVersion, NBTVersion }`; only `MCVersion` matters now that there is no NBT output.
 
-### Support blocks
-
-The `Add blocks under` option is the most intricate domain logic in the codebase. `docs/supportBlocks.md` specifies it fully — the seven criteria for when a block needs support beneath it, the special cases for the noobline/first/last block in a column, and why the counting loop in `mapCanvas.js` runs "one cycle behind" the colour calculation. Consult it before changing anything support-block related.
+`docs/example_preset.jsonc` documents the removed preset format.
 
 ### Localisation
 
 `src/locale/locale.js` statically imports a `strings.json` and `flag.svg` per language into a single `Locale` object. Strings are looked up by slash-separated path (`"MAP-SETTINGS/DITHERING/NONE"`) via `getLocaleString`, defined in `root.jsx` and threaded through the whole tree as a prop.
 
-A `null` value for a string falls back to English, so **`en` must always contain every key** or the fallback recurses forever. Use `tools/addLocaleString.py` to add a key across all languages at once.
+Only a value of exactly `null` falls back to English. **A key that is missing from a language returns `undefined`** and renders as blank text, so add keys with `tools/addLocaleString.py`, which writes `null` into every other language. `en` must always contain every key or the fallback recurses forever.
 
-The language is a route parameter — `/:countryCode?` and `/:countryCode?/faq` — so `/de` and `/de/faq` are the German pages.
+The carpet-specific keys (`BLOCK-SELECTION/CARPETS-TITLE`, `SELECT-ALL`, `SELECT-NONE`, `MAP-SETTINGS/3D/TUSK16`, `TUSK32`) currently exist only in `en`, and the other languages still have the old upstream text for `MAP-SETTINGS/3D/TITLE-TT` ("3 times the colors"). Many upstream keys for removed features are still in the locale files.
+
+The language is a route parameter, `/:countryCode?`, so `/de` is the German page. There is no other route.
 
 ### Persistence
 
-`cookieManager.js` stores presets, the selected MC version, and custom blocks under `mapartcraft_*` cookie names, with a migration path from the older unprefixed names. Presets are also shareable as URL query strings built from `presetIndex` pairs.
+`cookieManager.js` stores only the selected MC version, in the `mapartcraft_mcversion` cookie. Its `init()` still migrates the old unprefixed `presets` and `customBlocks` cookie names, but nothing reads them. The carpet selection, tone toggles and other settings are not persisted.
