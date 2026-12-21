@@ -11,13 +11,10 @@ var DitherMethods;
 var canvasImageData;
 var selectedBlocks;
 var disabledTones;
-var optionValue_modeNBTOrMapdat;
 var optionValue_mapSize_x;
 var optionValue_mapSize_y;
 var optionValue_staircasing;
 var optionValue_whereSupportBlocks;
-var optionValue_transparency;
-var optionValue_transparencyTolerance;
 var optionValue_betterColour;
 var optionValue_dithering;
 var optionValue_dithering_propagation_red;
@@ -434,7 +431,7 @@ function setupColourSetsToUse() {
   });
 
   // now get appropriate shades
-  const toneKeys = Object.values(Object.values(MapModes).find((mapMode) => mapMode.uniqueId === optionValue_modeNBTOrMapdat).staircaseModes).find(
+  const toneKeys = Object.values(MapModes.SCHEMATIC_NBT.staircaseModes).find(
     (staircaseMode) => staircaseMode.uniqueId === optionValue_staircasing
   ).toneKeys;
 
@@ -501,13 +498,11 @@ function getMapartImageDataAndMaterials() {
     return;
   }
 
-  if (optionValue_modeNBTOrMapdat === MapModes.SCHEMATIC_NBT.uniqueId) {
-    maps.forEach((row) =>
-      row.forEach((map) => {
-        map.supportBlockCount = 128; // initialise with noobline count
-      })
-    );
-  }
+  maps.forEach((row) =>
+    row.forEach((map) => {
+      map.supportBlockCount = 128; // initialise with noobline count
+    })
+  );
 
   let ditherMatrix;
   let divisor;
@@ -558,340 +553,326 @@ function getMapartImageDataAndMaterials() {
     }
 
     let closestColourSetIdAndTone;
-    if (
-      optionValue_modeNBTOrMapdat === MapModes.MAPDAT.uniqueId &&
-      optionValue_transparency &&
-      canvasImageData.data[indexA] < optionValue_transparencyTolerance
-    ) {
-      // we specially reserve 0,0,0,0 for transparent in mapdats
-      canvasImageData.data[indexR] = 0;
-      canvasImageData.data[indexG] = 0;
-      canvasImageData.data[indexB] = 0;
-      canvasImageData.data[indexA] = 0;
-    } else {
-      if (canvasImageData.data[indexA] !== 0 || selectedBlocks[alphaColorIdx] < 0) {
-        canvasImageData.data[indexA] = 255; // full opacity
+    if (canvasImageData.data[indexA] !== 0 || selectedBlocks[alphaColorIdx] < 0) {
+      canvasImageData.data[indexA] = 255; // full opacity
+    }
+    const oldPixel = [canvasImageData.data[indexR], canvasImageData.data[indexG], canvasImageData.data[indexB]];
+    switch (chosenDitherMethod.uniqueId) {
+      // Switch statement that checks the dither method every pixel;
+      // I have tested a refactor that only checks once however the time difference is negligible and code quality deteriorates
+      case DitherMethods.None.uniqueId: {
+        closestColourSetIdAndTone = findClosestColourSetIdAndToneAndRGBTo(oldPixel);
+        const closestColour = colourSetIdAndToneToRGB(closestColourSetIdAndTone.colourSetId, closestColourSetIdAndTone.tone);
+        canvasImageData.data[indexR] = closestColour[0];
+        canvasImageData.data[indexG] = closestColour[1];
+        canvasImageData.data[indexB] = closestColour[2];
+        break;
       }
-      const oldPixel = [canvasImageData.data[indexR], canvasImageData.data[indexG], canvasImageData.data[indexB]];
-      switch (chosenDitherMethod.uniqueId) {
-        // Switch statement that checks the dither method every pixel;
-        // I have tested a refactor that only checks once however the time difference is negligible and code quality deteriorates
-        case DitherMethods.None.uniqueId: {
-          closestColourSetIdAndTone = findClosestColourSetIdAndToneAndRGBTo(oldPixel);
-          const closestColour = colourSetIdAndToneToRGB(closestColourSetIdAndTone.colourSetId, closestColourSetIdAndTone.tone);
-          canvasImageData.data[indexR] = closestColour[0];
-          canvasImageData.data[indexG] = closestColour[1];
-          canvasImageData.data[indexB] = closestColour[2];
-          break;
+      case DitherMethods.Bayer22.uniqueId:
+      case DitherMethods.Bayer33.uniqueId:
+      case DitherMethods.Bayer44.uniqueId:
+      case DitherMethods.Bayer88.uniqueId:
+      case DitherMethods.Ordered33.uniqueId:
+      case DitherMethods.ClusterDot44.uniqueId:
+      case DitherMethods.Halftone88.uniqueId:
+      case DitherMethods.VoidAndCluster1414.uniqueId: {
+        const newPixels = findClosest2ColourSetIdAndToneAndRGBTo(oldPixel);
+        // newPixels = [shortestDistance1, shortestDistance2, newPixel1, newPixel2]
+        if (
+          (newPixels[0] * (ditherMatrix[0].length * ditherMatrix.length + 1)) / newPixels[1] >
+          ditherMatrix[multimap_x % ditherMatrix[0].length][multimap_y % ditherMatrix.length]
+        ) {
+          closestColourSetIdAndTone = newPixels[3];
+        } else {
+          closestColourSetIdAndTone = newPixels[2];
         }
-        case DitherMethods.Bayer22.uniqueId:
-        case DitherMethods.Bayer33.uniqueId:
-        case DitherMethods.Bayer44.uniqueId:
-        case DitherMethods.Bayer88.uniqueId:
-        case DitherMethods.Ordered33.uniqueId:
-        case DitherMethods.ClusterDot44.uniqueId:
-        case DitherMethods.Halftone88.uniqueId:
-        case DitherMethods.VoidAndCluster1414.uniqueId: {
-          const newPixels = findClosest2ColourSetIdAndToneAndRGBTo(oldPixel);
-          // newPixels = [shortestDistance1, shortestDistance2, newPixel1, newPixel2]
-          if (
-            (newPixels[0] * (ditherMatrix[0].length * ditherMatrix.length + 1)) / newPixels[1] >
-            ditherMatrix[multimap_x % ditherMatrix[0].length][multimap_y % ditherMatrix.length]
-          ) {
-            closestColourSetIdAndTone = newPixels[3];
-          } else {
-            closestColourSetIdAndTone = newPixels[2];
-          }
-          const closestColour = colourSetIdAndToneToRGB(closestColourSetIdAndTone.colourSetId, closestColourSetIdAndTone.tone);
-          canvasImageData.data[indexR] = closestColour[0];
-          canvasImageData.data[indexG] = closestColour[1];
-          canvasImageData.data[indexB] = closestColour[2];
-          break;
-        }
-        //Error diffusion algorithms
-        case DitherMethods.FloydSteinberg.uniqueId:
-        case DitherMethods.FloydSteinberg_20.uniqueId:
-        case DitherMethods.FloydSteinberg_24.uniqueId:
-        case DitherMethods.Atkinson.uniqueId:
-        case DitherMethods.Atkinson_6.uniqueId:
-        case DitherMethods.Atkinson_10.uniqueId:
-        case DitherMethods.Atkinson_12.uniqueId:
-        case DitherMethods.SierraFilterLite.uniqueId:
-        case DitherMethods.Fan.uniqueId:
-        case DitherMethods.ShiauFan.uniqueId:
-        case DitherMethods.ShiauFan2.uniqueId:
-        case DitherMethods.JarvisJudiceNinke.uniqueId:
-        case DitherMethods.Stucki.uniqueId:
-        case DitherMethods.Burkes.uniqueId:
-        case DitherMethods.Sierra.uniqueId:
-        case DitherMethods.SierraTworow.uniqueId:
-        {
-          closestColourSetIdAndTone = findClosestColourSetIdAndToneAndRGBTo(oldPixel);
-          const closestColour = colourSetIdAndToneToRGB(closestColourSetIdAndTone.colourSetId, closestColourSetIdAndTone.tone);
-          canvasImageData.data[indexR] = closestColour[0];
-          canvasImageData.data[indexG] = closestColour[1];
-          canvasImageData.data[indexB] = closestColour[2];
-
-          const quant_error = [
-            (oldPixel[0] - closestColour[0]) * optionValue_dithering_propagation_red / 100.0,
-            (oldPixel[1] - closestColour[1]) * optionValue_dithering_propagation_green / 100.0,
-            (oldPixel[2] - closestColour[2]) * optionValue_dithering_propagation_blue / 100.0
-          ];
-
-          try {
-            // ditherMatrix [0][0...2] should always be zero, and can thus be skipped
-            if (multimap_x + 1 < multimapWidth) {
-              // Make sure to not carry over error from one side to the other
-              const weight = ditherMatrix[0][3] / divisor; // 1 right
-              canvasImageData.data[i + 4] += quant_error[0] * weight;
-              canvasImageData.data[i + 5] += quant_error[1] * weight;
-              canvasImageData.data[i + 6] += quant_error[2] * weight;
-              if (multimap_x + 2 < multimapWidth) {
-                const weight = ditherMatrix[0][4] / divisor; // 2 right
-                canvasImageData.data[i + 8] += quant_error[0] * weight;
-                canvasImageData.data[i + 9] += quant_error[1] * weight;
-                canvasImageData.data[i + 10] += quant_error[2] * weight;
-              }
-            }
-
-            // First row below
-            if (multimap_x > 0) {
-              // Order reversed, to allow nesting of 'if' blocks
-              const weight = ditherMatrix[1][1] / divisor; // 1 down, 1 left
-              canvasImageData.data[i + multimapWidth * 4 - 4] += quant_error[0] * weight;
-              canvasImageData.data[i + multimapWidth * 4 - 3] += quant_error[1] * weight;
-              canvasImageData.data[i + multimapWidth * 4 - 2] += quant_error[2] * weight;
-              if (multimap_x > 1) {
-                const weight = ditherMatrix[1][0] / divisor; // 1 down, 2 left
-                canvasImageData.data[i + multimapWidth * 4 - 8] += quant_error[0] * weight;
-                canvasImageData.data[i + multimapWidth * 4 - 7] += quant_error[1] * weight;
-                canvasImageData.data[i + multimapWidth * 4 - 6] += quant_error[2] * weight;
-              }
-            }
-            let weight = ditherMatrix[1][2] / divisor; // 1 down
-            canvasImageData.data[i + multimapWidth * 4 + 0] += quant_error[0] * weight;
-            canvasImageData.data[i + multimapWidth * 4 + 1] += quant_error[1] * weight;
-            canvasImageData.data[i + multimapWidth * 4 + 2] += quant_error[2] * weight;
-            if (multimap_x + 1 < multimapWidth) {
-              const weight = ditherMatrix[1][3] / divisor; // 1 down, 1 right
-              canvasImageData.data[i + multimapWidth * 4 + 4] += quant_error[0] * weight;
-              canvasImageData.data[i + multimapWidth * 4 + 5] += quant_error[1] * weight;
-              canvasImageData.data[i + multimapWidth * 4 + 6] += quant_error[2] * weight;
-              if (multimap_x + 2 < multimapWidth) {
-                const weight = ditherMatrix[1][4] / divisor; // 1 down, 2 right
-                canvasImageData.data[i + multimapWidth * 4 + 8] += quant_error[0] * weight;
-                canvasImageData.data[i + multimapWidth * 4 + 9] += quant_error[1] * weight;
-                canvasImageData.data[i + multimapWidth * 4 + 10] += quant_error[2] * weight;
-              }
-            }
-
-            // Second row below
-            if (multimap_x > 0) {
-              const weight = ditherMatrix[2][1] / divisor; // 2 down, 1 left
-              canvasImageData.data[i + multimapWidth * 8 - 4] += quant_error[0] * weight;
-              canvasImageData.data[i + multimapWidth * 8 - 3] += quant_error[1] * weight;
-              canvasImageData.data[i + multimapWidth * 8 - 2] += quant_error[2] * weight;
-              if (multimap_x > 1) {
-                const weight = ditherMatrix[2][0] / divisor; // 2 down, 2 left
-                canvasImageData.data[i + multimapWidth * 8 - 8] += quant_error[0] * weight;
-                canvasImageData.data[i + multimapWidth * 8 - 7] += quant_error[1] * weight;
-                canvasImageData.data[i + multimapWidth * 8 - 6] += quant_error[2] * weight;
-              }
-            }
-            weight = ditherMatrix[2][2] / divisor; // 2 down
-            canvasImageData.data[i + multimapWidth * 8 + 0] += quant_error[0] * weight;
-            canvasImageData.data[i + multimapWidth * 8 + 1] += quant_error[1] * weight;
-            canvasImageData.data[i + multimapWidth * 8 + 2] += quant_error[2] * weight;
-            if (multimap_x + 1 < multimapWidth) {
-              const weight = ditherMatrix[2][3] / divisor; // 2 down, 1 right
-              canvasImageData.data[i + multimapWidth * 8 + 4] += quant_error[0] * weight;
-              canvasImageData.data[i + multimapWidth * 8 + 5] += quant_error[1] * weight;
-              canvasImageData.data[i + multimapWidth * 8 + 6] += quant_error[2] * weight;
-              if (multimap_x + 2 < multimapWidth) {
-                const weight = ditherMatrix[2][4] / divisor; // 2 down, 2 right
-                canvasImageData.data[i + multimapWidth * 8 + 8] += quant_error[0] * weight;
-                canvasImageData.data[i + multimapWidth * 8 + 9] += quant_error[1] * weight;
-                canvasImageData.data[i + multimapWidth * 8 + 10] += quant_error[2] * weight;
-              }
-            }
-          } catch (e) {
-            console.log(e); // ???
-          }
-          break;
-        }
-        default:
-          break;
+        const closestColour = colourSetIdAndToneToRGB(closestColourSetIdAndTone.colourSetId, closestColourSetIdAndTone.tone);
+        canvasImageData.data[indexR] = closestColour[0];
+        canvasImageData.data[indexG] = closestColour[1];
+        canvasImageData.data[indexB] = closestColour[2];
+        break;
       }
+      //Error diffusion algorithms
+      case DitherMethods.FloydSteinberg.uniqueId:
+      case DitherMethods.FloydSteinberg_20.uniqueId:
+      case DitherMethods.FloydSteinberg_24.uniqueId:
+      case DitherMethods.Atkinson.uniqueId:
+      case DitherMethods.Atkinson_6.uniqueId:
+      case DitherMethods.Atkinson_10.uniqueId:
+      case DitherMethods.Atkinson_12.uniqueId:
+      case DitherMethods.SierraFilterLite.uniqueId:
+      case DitherMethods.Fan.uniqueId:
+      case DitherMethods.ShiauFan.uniqueId:
+      case DitherMethods.ShiauFan2.uniqueId:
+      case DitherMethods.JarvisJudiceNinke.uniqueId:
+      case DitherMethods.Stucki.uniqueId:
+      case DitherMethods.Burkes.uniqueId:
+      case DitherMethods.Sierra.uniqueId:
+      case DitherMethods.SierraTworow.uniqueId:
+      {
+        closestColourSetIdAndTone = findClosestColourSetIdAndToneAndRGBTo(oldPixel);
+        const closestColour = colourSetIdAndToneToRGB(closestColourSetIdAndTone.colourSetId, closestColourSetIdAndTone.tone);
+        canvasImageData.data[indexR] = closestColour[0];
+        canvasImageData.data[indexG] = closestColour[1];
+        canvasImageData.data[indexB] = closestColour[2];
 
-      if (canvasImageData.data[indexA] !== 0) {
-        // support-block count: mapdat can skip this
-        if (optionValue_modeNBTOrMapdat === MapModes.SCHEMATIC_NBT.uniqueId) {
-          switch (optionValue_whereSupportBlocks) {
-            case WhereSupportBlocksModes.NONE.uniqueId: {
-              break;
+        const quant_error = [
+          (oldPixel[0] - closestColour[0]) * optionValue_dithering_propagation_red / 100.0,
+          (oldPixel[1] - closestColour[1]) * optionValue_dithering_propagation_green / 100.0,
+          (oldPixel[2] - closestColour[2]) * optionValue_dithering_propagation_blue / 100.0
+        ];
+
+        try {
+          // ditherMatrix [0][0...2] should always be zero, and can thus be skipped
+          if (multimap_x + 1 < multimapWidth) {
+            // Make sure to not carry over error from one side to the other
+            const weight = ditherMatrix[0][3] / divisor; // 1 right
+            canvasImageData.data[i + 4] += quant_error[0] * weight;
+            canvasImageData.data[i + 5] += quant_error[1] * weight;
+            canvasImageData.data[i + 6] += quant_error[2] * weight;
+            if (multimap_x + 2 < multimapWidth) {
+              const weight = ditherMatrix[0][4] / divisor; // 2 right
+              canvasImageData.data[i + 8] += quant_error[0] * weight;
+              canvasImageData.data[i + 9] += quant_error[1] * weight;
+              canvasImageData.data[i + 10] += quant_error[2] * weight;
             }
-            case WhereSupportBlocksModes.IMPORTANT.uniqueId: {
-              if (isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone)) {
+          }
+
+          // First row below
+          if (multimap_x > 0) {
+            // Order reversed, to allow nesting of 'if' blocks
+            const weight = ditherMatrix[1][1] / divisor; // 1 down, 1 left
+            canvasImageData.data[i + multimapWidth * 4 - 4] += quant_error[0] * weight;
+            canvasImageData.data[i + multimapWidth * 4 - 3] += quant_error[1] * weight;
+            canvasImageData.data[i + multimapWidth * 4 - 2] += quant_error[2] * weight;
+            if (multimap_x > 1) {
+              const weight = ditherMatrix[1][0] / divisor; // 1 down, 2 left
+              canvasImageData.data[i + multimapWidth * 4 - 8] += quant_error[0] * weight;
+              canvasImageData.data[i + multimapWidth * 4 - 7] += quant_error[1] * weight;
+              canvasImageData.data[i + multimapWidth * 4 - 6] += quant_error[2] * weight;
+            }
+          }
+          let weight = ditherMatrix[1][2] / divisor; // 1 down
+          canvasImageData.data[i + multimapWidth * 4 + 0] += quant_error[0] * weight;
+          canvasImageData.data[i + multimapWidth * 4 + 1] += quant_error[1] * weight;
+          canvasImageData.data[i + multimapWidth * 4 + 2] += quant_error[2] * weight;
+          if (multimap_x + 1 < multimapWidth) {
+            const weight = ditherMatrix[1][3] / divisor; // 1 down, 1 right
+            canvasImageData.data[i + multimapWidth * 4 + 4] += quant_error[0] * weight;
+            canvasImageData.data[i + multimapWidth * 4 + 5] += quant_error[1] * weight;
+            canvasImageData.data[i + multimapWidth * 4 + 6] += quant_error[2] * weight;
+            if (multimap_x + 2 < multimapWidth) {
+              const weight = ditherMatrix[1][4] / divisor; // 1 down, 2 right
+              canvasImageData.data[i + multimapWidth * 4 + 8] += quant_error[0] * weight;
+              canvasImageData.data[i + multimapWidth * 4 + 9] += quant_error[1] * weight;
+              canvasImageData.data[i + multimapWidth * 4 + 10] += quant_error[2] * weight;
+            }
+          }
+
+          // Second row below
+          if (multimap_x > 0) {
+            const weight = ditherMatrix[2][1] / divisor; // 2 down, 1 left
+            canvasImageData.data[i + multimapWidth * 8 - 4] += quant_error[0] * weight;
+            canvasImageData.data[i + multimapWidth * 8 - 3] += quant_error[1] * weight;
+            canvasImageData.data[i + multimapWidth * 8 - 2] += quant_error[2] * weight;
+            if (multimap_x > 1) {
+              const weight = ditherMatrix[2][0] / divisor; // 2 down, 2 left
+              canvasImageData.data[i + multimapWidth * 8 - 8] += quant_error[0] * weight;
+              canvasImageData.data[i + multimapWidth * 8 - 7] += quant_error[1] * weight;
+              canvasImageData.data[i + multimapWidth * 8 - 6] += quant_error[2] * weight;
+            }
+          }
+          weight = ditherMatrix[2][2] / divisor; // 2 down
+          canvasImageData.data[i + multimapWidth * 8 + 0] += quant_error[0] * weight;
+          canvasImageData.data[i + multimapWidth * 8 + 1] += quant_error[1] * weight;
+          canvasImageData.data[i + multimapWidth * 8 + 2] += quant_error[2] * weight;
+          if (multimap_x + 1 < multimapWidth) {
+            const weight = ditherMatrix[2][3] / divisor; // 2 down, 1 right
+            canvasImageData.data[i + multimapWidth * 8 + 4] += quant_error[0] * weight;
+            canvasImageData.data[i + multimapWidth * 8 + 5] += quant_error[1] * weight;
+            canvasImageData.data[i + multimapWidth * 8 + 6] += quant_error[2] * weight;
+            if (multimap_x + 2 < multimapWidth) {
+              const weight = ditherMatrix[2][4] / divisor; // 2 down, 2 right
+              canvasImageData.data[i + multimapWidth * 8 + 8] += quant_error[0] * weight;
+              canvasImageData.data[i + multimapWidth * 8 + 9] += quant_error[1] * weight;
+              canvasImageData.data[i + multimapWidth * 8 + 10] += quant_error[2] * weight;
+            }
+          }
+        } catch (e) {
+          console.log(e); // ???
+        }
+        break;
+      }
+      default:
+        break;
+    }
+
+    if (canvasImageData.data[indexA] !== 0) {
+      // support-block count
+      switch (optionValue_whereSupportBlocks) {
+        case WhereSupportBlocksModes.NONE.uniqueId: {
+          break;
+        }
+        case WhereSupportBlocksModes.IMPORTANT.uniqueId: {
+          if (isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone)) {
+            maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+          }
+          break;
+        }
+        case WhereSupportBlocksModes.ALL_OPTIMIZED.uniqueId: {
+          // for AllOptimized and AllDoubleOptimized we need to know the block south's y-position / does it need support to be able to determine
+          // whether a block needs support underneath; hence we do add support blocks '1-cycle behind' in the for-loop
+          switch (individualMap_y) {
+            case 0: {
+              // we now know about the first block in the column which allows us to determine noobline support blocks
+              if (
+                // first under-support block
+                closestColourSetIdAndTone.tone === "dark" ||
+                (closestColourSetIdAndTone.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone))
+              ) {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              }
+              if (
+                // second under-support block
+                closestColourSetIdAndTone.tone === "dark" &&
+                isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone)
+              ) {
                 maps[whichMap_y][whichMap_x].supportBlockCount += 1;
               }
               break;
             }
-            case WhereSupportBlocksModes.ALL_OPTIMIZED.uniqueId: {
-              // for AllOptimized and AllDoubleOptimized we need to know the block south's y-position / does it need support to be able to determine
-              // whether a block needs support underneath; hence we do add support blocks '1-cycle behind' in the for-loop
-              switch (individualMap_y) {
-                case 0: {
-                  // we now know about the first block in the column which allows us to determine noobline support blocks
-                  if (
-                    // first under-support block
-                    closestColourSetIdAndTone.tone === "dark" ||
-                    (closestColourSetIdAndTone.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone))
-                  ) {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  if (
-                    // second under-support block
-                    closestColourSetIdAndTone.tone === "dark" &&
-                    isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone)
-                  ) {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  break;
-                }
-                case 1: {
-                  // first block in column; special since noobline to the North
-                  const coloursBlock0_index = i - 4 * 128 * optionValue_mapSize_x; //exactRGBToColourSetIdAndTone
-                  const coloursBlock0 = exactRGBToColourSetIdAndTone([
-                    canvasImageData.data[coloursBlock0_index],
-                    canvasImageData.data[coloursBlock0_index + 1],
-                    canvasImageData.data[coloursBlock0_index + 2],
-                  ]);
-                  if (
-                    // first under-support block
-                    coloursBlock0.tone === "light" ||
-                    closestColourSetIdAndTone.tone === "dark" ||
-                    (closestColourSetIdAndTone.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone)) ||
-                    isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock0)
-                  ) {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  if (
-                    // second under-support block
-                    closestColourSetIdAndTone.tone === "dark" &&
-                    isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone)
-                  ) {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  break;
-                }
-                case 127: {
-                  // falls through
-                  // special case 127 also accounts for final block in column since we are 1-cycle behind in out for-loop; no lookahead.
-                  // falls through to default case to also account for block 126 as expected too
-                  const penultimateColoursBlock_index = i - 4 * 128 * optionValue_mapSize_x;
-                  const penultimateColoursBlock = exactRGBToColourSetIdAndTone([
-                    canvasImageData.data[penultimateColoursBlock_index],
-                    canvasImageData.data[penultimateColoursBlock_index + 1],
-                    canvasImageData.data[penultimateColoursBlock_index + 2],
-                  ]);
-                  if (
-                    // first under-support block
-                    closestColourSetIdAndTone.tone === "light" ||
-                    isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone) ||
-                    (closestColourSetIdAndTone.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(penultimateColoursBlock))
-                  ) {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  if (
-                    // second under-support block
-                    closestColourSetIdAndTone.tone === "light" &&
-                    isSupportBlockMandatoryForColourSetIdAndTone(penultimateColoursBlock)
-                  ) {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                }
-                // eslint-disable-next-line no-fallthrough
-                default: {
-                  // average block in column
-                  const coloursBlock_north_index = i - 4 * 128 * optionValue_mapSize_x * 2;
-                  const coloursBlock_north = exactRGBToColourSetIdAndTone([
-                    canvasImageData.data[coloursBlock_north_index],
-                    canvasImageData.data[coloursBlock_north_index + 1],
-                    canvasImageData.data[coloursBlock_north_index + 2],
-                  ]);
-                  const coloursBlock_index = i - 4 * 128 * optionValue_mapSize_x;
-                  const coloursBlock = exactRGBToColourSetIdAndTone([
-                    canvasImageData.data[coloursBlock_index],
-                    canvasImageData.data[coloursBlock_index + 1],
-                    canvasImageData.data[coloursBlock_index + 2],
-                  ]);
-                  const coloursBlock_south = closestColourSetIdAndTone;
-                  if (
-                    // first under-support block
-                    coloursBlock.tone === "light" ||
-                    coloursBlock_south.tone === "dark" ||
-                    (coloursBlock_south.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock_south)) ||
-                    isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock) ||
-                    (coloursBlock.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock_north))
-                  ) {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  if (
-                    // second under-support block
-                    (coloursBlock_south.tone === "dark" && isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock_south)) ||
-                    (coloursBlock.tone === "light" && isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock_north))
-                  ) {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  break;
-                }
+            case 1: {
+              // first block in column; special since noobline to the North
+              const coloursBlock0_index = i - 4 * 128 * optionValue_mapSize_x; //exactRGBToColourSetIdAndTone
+              const coloursBlock0 = exactRGBToColourSetIdAndTone([
+                canvasImageData.data[coloursBlock0_index],
+                canvasImageData.data[coloursBlock0_index + 1],
+                canvasImageData.data[coloursBlock0_index + 2],
+              ]);
+              if (
+                // first under-support block
+                coloursBlock0.tone === "light" ||
+                closestColourSetIdAndTone.tone === "dark" ||
+                (closestColourSetIdAndTone.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone)) ||
+                isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock0)
+              ) {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              }
+              if (
+                // second under-support block
+                closestColourSetIdAndTone.tone === "dark" &&
+                isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone)
+              ) {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
               }
               break;
             }
-            case WhereSupportBlocksModes.ALL_DOUBLE_OPTIMIZED.uniqueId: {
-              switch (individualMap_y) {
-                case 0: {
-                  // noobline
-                  maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  if (closestColourSetIdAndTone.tone === "dark") {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  break;
-                }
-                case 127: {
-                  // falls through
-                  maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  if (closestColourSetIdAndTone.tone === "light") {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                }
-                // eslint-disable-next-line no-fallthrough
-                default: {
-                  maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  const coloursBlock_north_index = i - 4 * 128 * optionValue_mapSize_x;
-                  const coloursBlock_north = exactRGBToColourSetIdAndTone([
-                    canvasImageData.data[coloursBlock_north_index],
-                    canvasImageData.data[coloursBlock_north_index + 1],
-                    canvasImageData.data[coloursBlock_north_index + 2],
-                  ]);
-                  if (coloursBlock_north.tone === "light" || closestColourSetIdAndTone.tone === "dark") {
-                    maps[whichMap_y][whichMap_x].supportBlockCount += 1;
-                  }
-                  break;
-                }
+            case 127: {
+              // falls through
+              // special case 127 also accounts for final block in column since we are 1-cycle behind in out for-loop; no lookahead.
+              // falls through to default case to also account for block 126 as expected too
+              const penultimateColoursBlock_index = i - 4 * 128 * optionValue_mapSize_x;
+              const penultimateColoursBlock = exactRGBToColourSetIdAndTone([
+                canvasImageData.data[penultimateColoursBlock_index],
+                canvasImageData.data[penultimateColoursBlock_index + 1],
+                canvasImageData.data[penultimateColoursBlock_index + 2],
+              ]);
+              if (
+                // first under-support block
+                closestColourSetIdAndTone.tone === "light" ||
+                isSupportBlockMandatoryForColourSetIdAndTone(closestColourSetIdAndTone) ||
+                (closestColourSetIdAndTone.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(penultimateColoursBlock))
+              ) {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
               }
-              break;
+              if (
+                // second under-support block
+                closestColourSetIdAndTone.tone === "light" &&
+                isSupportBlockMandatoryForColourSetIdAndTone(penultimateColoursBlock)
+              ) {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              }
             }
+            // eslint-disable-next-line no-fallthrough
             default: {
+              // average block in column
+              const coloursBlock_north_index = i - 4 * 128 * optionValue_mapSize_x * 2;
+              const coloursBlock_north = exactRGBToColourSetIdAndTone([
+                canvasImageData.data[coloursBlock_north_index],
+                canvasImageData.data[coloursBlock_north_index + 1],
+                canvasImageData.data[coloursBlock_north_index + 2],
+              ]);
+              const coloursBlock_index = i - 4 * 128 * optionValue_mapSize_x;
+              const coloursBlock = exactRGBToColourSetIdAndTone([
+                canvasImageData.data[coloursBlock_index],
+                canvasImageData.data[coloursBlock_index + 1],
+                canvasImageData.data[coloursBlock_index + 2],
+              ]);
+              const coloursBlock_south = closestColourSetIdAndTone;
+              if (
+                // first under-support block
+                coloursBlock.tone === "light" ||
+                coloursBlock_south.tone === "dark" ||
+                (coloursBlock_south.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock_south)) ||
+                isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock) ||
+                (coloursBlock.tone === "normal" && isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock_north))
+              ) {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              }
+              if (
+                // second under-support block
+                (coloursBlock_south.tone === "dark" && isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock_south)) ||
+                (coloursBlock.tone === "light" && isSupportBlockMandatoryForColourSetIdAndTone(coloursBlock_north))
+              ) {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              }
               break;
             }
           }
-          maps[whichMap_y][whichMap_x].materials[closestColourSetIdAndTone.colourSetId] += 1;
+          break;
+        }
+        case WhereSupportBlocksModes.ALL_DOUBLE_OPTIMIZED.uniqueId: {
+          switch (individualMap_y) {
+            case 0: {
+              // noobline
+              maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              if (closestColourSetIdAndTone.tone === "dark") {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              }
+              break;
+            }
+            case 127: {
+              // falls through
+              maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              if (closestColourSetIdAndTone.tone === "light") {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              }
+            }
+            // eslint-disable-next-line no-fallthrough
+            default: {
+              maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              const coloursBlock_north_index = i - 4 * 128 * optionValue_mapSize_x;
+              const coloursBlock_north = exactRGBToColourSetIdAndTone([
+                canvasImageData.data[coloursBlock_north_index],
+                canvasImageData.data[coloursBlock_north_index + 1],
+                canvasImageData.data[coloursBlock_north_index + 2],
+              ]);
+              if (coloursBlock_north.tone === "light" || closestColourSetIdAndTone.tone === "dark") {
+                maps[whichMap_y][whichMap_x].supportBlockCount += 1;
+              }
+              break;
+            }
+          }
+          break;
+        }
+        default: {
+          break;
         }
       }
-      if (canvasImageData.data[indexA] === 0 && selectedBlocks[alphaColorIdx] > -1) {
-        maps[whichMap_y][whichMap_x].materials[alphaColorIdx] += 1;
-      }
+      maps[whichMap_y][whichMap_x].materials[closestColourSetIdAndTone.colourSetId] += 1;
+    }
+    if (canvasImageData.data[indexA] === 0 && selectedBlocks[alphaColorIdx] > -1) {
+      maps[whichMap_y][whichMap_x].materials[alphaColorIdx] += 1;
     }
   }
 }
@@ -905,13 +886,10 @@ onmessage = (e) => {
   canvasImageData = e.data.body.canvasImageData;
   selectedBlocks = e.data.body.selectedBlocks;
   disabledTones = e.data.body.disabledTones;
-  optionValue_modeNBTOrMapdat = e.data.body.optionValue_modeNBTOrMapdat;
   optionValue_mapSize_x = e.data.body.optionValue_mapSize_x;
   optionValue_mapSize_y = e.data.body.optionValue_mapSize_y;
   optionValue_staircasing = e.data.body.optionValue_staircasing;
   optionValue_whereSupportBlocks = e.data.body.optionValue_whereSupportBlocks;
-  optionValue_transparency = e.data.body.optionValue_transparency;
-  optionValue_transparencyTolerance = e.data.body.optionValue_transparencyTolerance;
   optionValue_betterColour = e.data.body.optionValue_betterColour;
   optionValue_dithering = e.data.body.optionValue_dithering;
   optionValue_dithering_propagation_red = e.data.body.optionValue_dithering_propagation_red;

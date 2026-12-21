@@ -61,7 +61,10 @@
       "EXAMPLES": "Examples",
       "DELETE": "Delete",
       "NO-EXPORT": "Note: Custom blocks will not be exported."
-    }
+    },
+    "CARPETS-TITLE": "Carpets",
+    "SELECT-ALL": "Select all",
+    "SELECT-NONE": "Select none"
   },
   "MAP-PREVIEW": {
     "TITLE": "Map preview",
@@ -91,20 +94,9 @@
     "GRID-OVERLAY-TT": "Overlays a grid that shows 16x16 chunks and 1x1 splits",
     "3D": {
       "TITLE": "Staircasing",
-      "TITLE-TT": "Makes the map 3D. Harder to build, but 3 times the colors!",
-      "OFF": "Off (2D)",
-      "CLASSIC": "On (Classic)",
-      "VALLEY": "On (Valley)",
-      "FULL-DARK": "Full-Dark",
-      "FULL-LIGHT": "Full-Light",
-      "FULL-DARK-LIGHT": "Full Dark+Light (test)",
-      "STACKED-LIGHT": "Stacked Light (top canvas, glass floor)",
-      "STACKED-DARK": "Stacked Dark (bottom canvas)",
-      "ON": "On",
-      "ON-UNOBTAINABLE": "On (Unobtainable)",
-      "FULL-UNOBTAINABLE": "Full-Unobtainable",
-      "UPWARDS-ONLY": "Half-Light (Upwards Only)",
-      "REVERSE-UPWARDS-ONLY": "Half-Dark (Reverse-Upwards Only)"
+      "TITLE-TT": "Tusk16 uses only the light shade of each carpet; Tusk32 uses both the dark and light shades.",
+      "TUSK16": "Tusk16 (Full Light)",
+      "TUSK32": "Tusk32 (Full Dark + Light)"
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

@@ -1,7 +1,5 @@
 import React, { Component } from "react";
 
-import AutoCompleteInputBlockToAdd from "./autoCompleteInputBlockToAdd/autoCompleteInputBlockToAdd";
-
 import BufferedNumberInput from "./bufferedNumberInput/bufferedNumberInput";
 
 import Tooltip from "../tooltip";
@@ -12,7 +10,6 @@ import ColourMethods from "./json/colourMethods.json";
 import DitherMethods from "./json/ditherMethods.json";
 import MapModes from "./json/mapModes.json";
 import SupportedVersions from "./json/supportedVersions.json";
-import WhereSupportBlocksModes from "./json/whereSupportBlocksModes.json";
 
 import "./mapSettings.css";
 
@@ -20,15 +17,12 @@ class MapSettings extends Component {
   render() {
     const {
       getLocaleString,
-      coloursJSON,
       optionValue_version,
       onOptionChange_version,
       optionValue_mapSize_x,
       onOptionChange_mapSize_x,
       optionValue_mapSize_y,
       onOptionChange_mapSize_y,
-      optionValue_modeNBTOrMapdat,
-      onOptionChange_modeNBTOrMapdat,
       optionValue_cropImage,
       onOptionChange_cropImage,
       optionValue_cropImage_zoom,
@@ -41,18 +35,6 @@ class MapSettings extends Component {
       onOptionChange_showGridOverlay,
       optionValue_staircasing,
       onOptionChange_staircasing,
-      optionValue_whereSupportBlocks,
-      onOptionChange_WhereSupportBlocks,
-      optionValue_supportBlock,
-      setOption_SupportBlock,
-      optionValue_transparency,
-      onOptionChange_transparency,
-      optionValue_transparencyTolerance,
-      onOptionChange_transparencyTolerance,
-      optionValue_mapdatFilenameUseId,
-      onOptionChange_mapdatFilenameUseId,
-      optionValue_mapdatFilenameIdStart,
-      onOptionChange_mapdatFilenameIdStart,
       optionValue_betterColour,
       onOptionChange_BetterColour,
       optionValue_dithering,
@@ -75,27 +57,7 @@ class MapSettings extends Component {
       onOptionChange_PreProcessingBackgroundColourSelect,
       preProcessingValue_backgroundColour,
       onOptionChange_PreProcessingBackgroundColour,
-      optionValue_extras_moreStaircasingOptions,
-      onOptionChange_extras_moreStaircasingOptions,
     } = this.props;
-    const setting_mode = (
-      <React.Fragment>
-        <Tooltip tooltipText={getLocaleString("MAP-SETTINGS/MODE-TT")}>
-          <b>
-            {getLocaleString("MAP-SETTINGS/MODE")}
-            {":"}
-          </b>
-        </Tooltip>{" "}
-        <select onChange={onOptionChange_modeNBTOrMapdat} value={optionValue_modeNBTOrMapdat}>
-          {Object.values(MapModes).map((mapMode) => (
-            <option key={mapMode.uniqueId} value={mapMode.uniqueId}>
-              {mapMode.name}
-            </option>
-          ))}
-        </select>
-        <br />
-      </React.Fragment>
-    );
     const setting_version = (
       <React.Fragment>
         <Tooltip tooltipText={getLocaleString("MAP-SETTINGS/VERSION-TT")}>
@@ -276,175 +238,15 @@ class MapSettings extends Component {
           </b>
         </Tooltip>{" "}
         <select onChange={onOptionChange_staircasing} value={optionValue_staircasing}>
-          {Object.values(
-            optionValue_modeNBTOrMapdat === MapModes.SCHEMATIC_NBT.uniqueId ? MapModes.SCHEMATIC_NBT.staircaseModes : MapModes.MAPDAT.staircaseModes
-          )
-            .filter((staircaseMode) => optionValue_extras_moreStaircasingOptions || !staircaseMode.extra)
-            .map((staircaseMode) => (
-              <option key={staircaseMode.uniqueId} value={staircaseMode.uniqueId}>
-                {getLocaleString(staircaseMode.localeKey)}
-              </option>
-            ))}
+          {Object.values(MapModes.SCHEMATIC_NBT.staircaseModes).map((staircaseMode) => (
+            <option key={staircaseMode.uniqueId} value={staircaseMode.uniqueId}>
+              {getLocaleString(staircaseMode.localeKey)}
+            </option>
+          ))}
         </select>
         <br />
       </React.Fragment>
     );
-    let settings_mapModeConditional;
-    if (optionValue_modeNBTOrMapdat === MapModes.SCHEMATIC_NBT.uniqueId) {
-      settings_mapModeConditional = (
-        <React.Fragment>
-          <b>
-            {getLocaleString("MAP-SETTINGS/NBT-SPECIFIC/WHERE-SUPPORT-BLOCKS/TITLE")}
-            {":"}
-          </b>{" "}
-          <select value={optionValue_whereSupportBlocks} onChange={onOptionChange_WhereSupportBlocks}>
-            {Object.values(WhereSupportBlocksModes).map((whereSupportBlocksMode) => (
-              <option key={whereSupportBlocksMode.uniqueId} value={whereSupportBlocksMode.uniqueId}>
-                {getLocaleString(whereSupportBlocksMode.localeKey)}
-              </option>
-            ))}
-          </select>
-          <br />
-          <b>
-            {getLocaleString("MAP-SETTINGS/NBT-SPECIFIC/SUPPORT-BLOCK-TO-ADD")}
-            {":"}
-          </b>{" "}
-          <AutoCompleteInputBlockToAdd
-            coloursJSON={coloursJSON}
-            value={optionValue_supportBlock}
-            setValue={setOption_SupportBlock}
-            optionValue_version={optionValue_version}
-          />
-          <br />
-        </React.Fragment>
-      );
-    } else {
-      let setting_transparency = (
-        <tr>
-          <th>
-            <Tooltip tooltipText={getLocaleString("MAP-SETTINGS/MAPDAT-SPECIFIC/TRANSPARENCY-TT")}>
-              <b>
-                {getLocaleString("MAP-SETTINGS/MAPDAT-SPECIFIC/TRANSPARENCY")}
-                {":"}
-              </b>
-            </Tooltip>{" "}
-          </th>
-          <td>
-            <input type="checkbox" checked={optionValue_transparency} onChange={onOptionChange_transparency} />
-          </td>
-          <td />
-        </tr>
-      );
-      let setting_transparencyTolerance = null;
-      if (optionValue_transparency) {
-        setting_transparencyTolerance = (
-          <tr>
-            <th>
-              <b>
-                {getLocaleString("MAP-SETTINGS/MAPDAT-SPECIFIC/TRANSPARENCY-TOLERANCE")}
-                {":"}
-              </b>{" "}
-            </th>
-            <td>
-              <input
-                type="range"
-                min="0"
-                max="256"
-                value={optionValue_transparencyTolerance}
-                onChange={(e) => onOptionChange_transparencyTolerance(parseInt(e.target.value))}
-              />
-            </td>
-            <td>
-              <BufferedNumberInput
-                min="0"
-                max="256"
-                step="1"
-                value={optionValue_transparencyTolerance}
-                validators={[(t) => !isNaN(t), (t) => t >= 0, (t) => t <= 256]}
-                onValidInput={onOptionChange_transparencyTolerance}
-                style={{ width: "3em" }}
-              />
-            </td>
-          </tr>
-        );
-      }
-      let settingGroup_transparency = (
-        <div className={optionValue_transparency ? "settingsGroup" : null}>
-          <table>
-            <tbody>
-              {setting_transparency}
-              {setting_transparencyTolerance}
-            </tbody>
-          </table>
-        </div>
-      );
-      let setting_mapdatFilenameUseId = (
-        <tr>
-          <th>
-            <Tooltip tooltipText={getLocaleString("MAP-SETTINGS/MAPDAT-SPECIFIC/MAPDAT-FILENAME-USE-ID-TT")}>
-              <b>
-                {getLocaleString("MAP-SETTINGS/MAPDAT-SPECIFIC/MAPDAT-FILENAME-USE-ID")}
-                {":"}
-              </b>
-            </Tooltip>{" "}
-          </th>
-          <td>
-            <input type="checkbox" checked={optionValue_mapdatFilenameUseId} onChange={onOptionChange_mapdatFilenameUseId} />
-          </td>
-          <td />
-          <td />
-        </tr>
-      );
-      let setting_mapdatFilenameIdStart = null;
-      if (optionValue_mapdatFilenameUseId) {
-        setting_mapdatFilenameIdStart = (
-          <tr>
-            <th>
-              <b>
-                {getLocaleString("MAP-SETTINGS/MAPDAT-SPECIFIC/MAPDAT-FILENAME-ID-RANGE")}
-                {":"}
-              </b>{" "}
-            </th>
-            <td>
-              <BufferedNumberInput
-                min="0"
-                step="1"
-                value={optionValue_mapdatFilenameIdStart}
-                validators={[(t) => !isNaN(t), (t) => t >= 0]}
-                onValidInput={onOptionChange_mapdatFilenameIdStart}
-                style={{ width: "3em" }}
-              />
-            </td>
-            <td>
-              <b>{"-"}</b>
-            </td>
-            <td>
-              <BufferedNumberInput
-                value={-1 + optionValue_mapdatFilenameIdStart + optionValue_mapSize_x * optionValue_mapSize_y}
-                disabled={true}
-                style={{ width: "3em" }}
-              />
-            </td>
-          </tr>
-        );
-      }
-      let settingGroup_mapdatFilename = (
-        <div className={optionValue_mapdatFilenameUseId ? "settingsGroup" : null}>
-          <table>
-            <tbody>
-              {setting_mapdatFilenameUseId}
-              {setting_mapdatFilenameIdStart}
-            </tbody>
-          </table>
-        </div>
-      );
-      settings_mapModeConditional = (
-        <React.Fragment>
-          {settingGroup_transparency}
-          {settingGroup_mapdatFilename}
-        </React.Fragment>
-      );
-    }
     const setting_betterColour = (
       <React.Fragment>
         <Tooltip tooltipText={getLocaleString("MAP-SETTINGS/BETTER-COLOUR-TT")}>
@@ -757,46 +559,18 @@ class MapSettings extends Component {
         </details>
       </React.Fragment>
     );
-    const setting_extras_moreStaircasingOptions = (
-      <tr>
-        <th>
-          <Tooltip tooltipText={getLocaleString("MAP-SETTINGS/EXTRAS/MORE-STAIRCASING-OPTIONS-TT")}>
-            <b>
-              {getLocaleString("MAP-SETTINGS/EXTRAS/MORE-STAIRCASING-OPTIONS")}
-              {":"}
-            </b>
-          </Tooltip>{" "}
-        </th>
-        <td>
-          <input type="checkbox" checked={optionValue_extras_moreStaircasingOptions} onChange={onOptionChange_extras_moreStaircasingOptions} />
-        </td>
-      </tr>
-    );
-    const settingGroup_extras = (
-      <React.Fragment>
-        <details>
-          <summary>{getLocaleString("MAP-SETTINGS/EXTRAS/TITLE")}</summary>
-          <table>
-            <tbody>{setting_extras_moreStaircasingOptions}</tbody>
-          </table>
-        </details>
-      </React.Fragment>
-    );
     const settingsDiv = (
       <div className="section settingsDiv">
         <h2>{getLocaleString("MAP-SETTINGS/TITLE")}</h2>
-        {setting_mode}
         {setting_version}
         {setting_mapSize}
         {settingGroup_cropping}
         {setting_grid}
         {setting_staircasing}
-        {settings_mapModeConditional}
         {setting_betterColour}
         {setting_dithering}
         {setting_dithering_propagation}
         {settingGroup_preprocessing}
-        {settingGroup_extras}
       </div>
     );
     return settingsDiv;
