@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- LaunchAgent for the Caddy static origin. __HOME__ is replaced at install
+     time by deploy/install-mini.sh. Needs the service user to be auto-logged-in. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>works.tusk.mapartcraft</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/caddy</string>
+        <string>run</string>
+        <string>--adapter</string>
+        <string>caddyfile</string>
+        <string>--config</string>
+        <string>__HOME__/sites/mapartcraft/Caddyfile</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>HOME</key>
+        <string>__HOME__</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/mapartcraft-caddy.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/mapartcraft-caddy.log</string>
+</dict>
+</plist>

@@ -1,9 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The base path is duplicated in two other places and must stay in sync:
-//   - basename in the <Router> in src/index.jsx  (no trailing slash)
-//   - the RewriteRule in buildSources/apache/.htaccess
+// The default base is for GitHub Pages and the Apache deploy, whose RewriteRule
+// in buildSources/apache/.htaccess hardcodes it and must stay in sync. The
+// <Router> basename in src/index.jsx is derived from it. The self-hosted
+// root-domain deploy (deploy/deploy.sh) overrides it with `--base=/`.
 export default defineConfig({
   base: "/mapartcraft/",
 

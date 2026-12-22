@@ -6,9 +6,13 @@ import Root from "./components/root";
 
 import "./index.css";
 
+// Follows Vite's `base` ("/mapartcraft/" by default, "/" for a root-domain build
+// via `vite build --base=/`). The router wants it without the trailing slash.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
+
 ReactDOM.render(
   <React.StrictMode>
-    <Router basename="/mapartcraft">
+    <Router basename={basename}>
       <Switch>
         <Route path="/:countryCode?" component={Root} />
       </Switch>

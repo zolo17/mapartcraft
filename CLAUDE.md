@@ -39,15 +39,19 @@ The dev server serves the app at **<http://localhost:3000/mapartcraft/>**, not a
 
 ### The base path contract
 
-The app is served from a subdirectory. Three places must stay in sync, and they are **not** derived from each other:
+By default the app is built for a subdirectory, `/mapartcraft/`, which is what GitHub Pages and the Apache deploy serve. The self-hosted production site at `mapart.tusk.works` serves it from the domain root instead, because `deploy/deploy.sh` builds with `npm run build -- --base=/`.
 
 | Location | Value | Trailing slash |
 | --- | --- | --- |
 | `base` in `vite.config.js` | `/mapartcraft/` | yes |
-| `basename` on the `<Router>` in `src/index.jsx` | `/mapartcraft` | no |
+| `basename` on the `<Router>` in `src/index.jsx` | derived from `import.meta.env.BASE_URL` | no (stripped) |
 | `RewriteRule` in `buildSources/apache/.htaccess` | `/mapartcraft/index.html` | — |
 
-`index.html` lives at the repo root (Vite requirement) and uses `%BASE_URL%` — which expands *with* a trailing slash, unlike CRA's old `%PUBLIC_URL%`.
+Only the `.htaccess` rule is hardcoded and must be kept in step with `base` by hand. Never hardcode the base path anywhere else: use `import.meta.env.BASE_URL` in code and `%BASE_URL%` in `index.html`. `index.html` lives at the repo root (Vite requirement), and `%BASE_URL%` expands *with* a trailing slash, unlike CRA's old `%PUBLIC_URL%`.
+
+### Self-hosted deploy
+
+`deploy/` holds the root-domain production setup: a `Caddyfile` (a loopback-only static origin on port 8090, with SPA fallback, `/mapartcraft/*` redirecting to the root, and immutable caching for `/assets/*`), a LaunchAgent template, and `deploy.sh`. Run `MAPART_DEPLOY_HOST=user@host ./deploy/deploy.sh` to build and rsync the site, and add `--setup` to also reinstall the Caddyfile and LaunchAgent. A Cloudflare Tunnel terminates TLS in front of it. The tunnel's ingress is managed in a separate repo, so adding a hostname here alone does nothing. This repo is public, so keep machine usernames and hostnames out of these files.
 
 ### The Web Worker — read this before touching `src/components/mapart/workers/`
 
