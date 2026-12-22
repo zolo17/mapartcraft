@@ -61,7 +61,10 @@
       "EXAMPLES": "例",
       "DELETE": "削除",
       "NO-EXPORT": "注意：カスタムブロックはエクスポートされません．"
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "地図プレビュー",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "チャンクと地図の境界をオーバーレイ表示します",
     "3D": {
       "TITLE": "階段化",
-      "TITLE-TT": "地図を3Dにします．建造は難しくなりますが，色数が3倍になります！",
+      "TITLE-TT": null,
       "OFF": "オフ (2D)",
       "CLASSIC": "オン (Classic; 高さの変化が連続的)",
       "VALLEY": "オン (Valley; 高さの極小値を0に揃える)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "すべて明色",
       "ON": "オン",
       "ON-UNOBTAINABLE": "オン (標準では使用不可の色を使う)",
-      "FULL-UNOBTAINABLE": "すべて使用不可の色"
+      "FULL-UNOBTAINABLE": "すべて使用不可の色",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

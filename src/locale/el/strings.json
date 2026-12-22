@@ -61,7 +61,10 @@
       "EXAMPLES": "Παραδείγματα",
       "DELETE": "Διαγραφή",
       "NO-EXPORT": "Σημείωση: Τα προσαρμοσμένα blocks δεν θα εξαχθούν."
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Προεπισκόπηση χάρτη",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Εμφάνιση πλέγματος που δείχνει chunk 16x16 και διαχωρισμούς 1x1",
     "3D": {
       "TITLE": "Κλιμακωτή δόμηση",
-      "TITLE-TT": "Κάνει τον χάρτη 3D. Πιο δύσκολο στην κατασκευή, αλλά 3 φορές περισσότερα χρώματα!",
+      "TITLE-TT": null,
       "OFF": "Απενεργοποίηση (2D)",
       "CLASSIC": "Ενεργό (Κλασικό)",
       "VALLEY": "Ενεργό (Κοιλάδα)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "Πλήρες-Φωτεινό",
       "ON": "Ενεργό",
       "ON-UNOBTAINABLE": "Ενεργό (Ανεπίτευτο)",
-      "FULL-UNOBTAINABLE": "Πλήρες-Ανεπίτευτο"
+      "FULL-UNOBTAINABLE": "Πλήρες-Ανεπίτευτο",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

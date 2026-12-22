@@ -61,7 +61,10 @@
       "EXAMPLES": "Примеры",
       "DELETE": "Удалить",
       "NO-EXPORT": "Внимание: Пользовательские блоки не будут экспортированы."
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Предпросмотр карты",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Накладывает сетку, которая показывает чанки 16x16 и границы карт.",
     "3D": {
       "TITLE": "Ступеньчатость",
-      "TITLE-TT": "Создает карту в 3D. Строить труднее, но в цветов в 3 раза больше!",
+      "TITLE-TT": null,
       "OFF": "Выкл. (2D)",
       "CLASSIC": "Вкл. (классическая)",
       "VALLEY": "Вкл. (режим долины)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "Полный свет",
       "ON": "Вкл.",
       "ON-UNOBTAINABLE": "Вкл. (Недоступные)",
-      "FULL-UNOBTAINABLE": "Полностью недоступные"
+      "FULL-UNOBTAINABLE": "Полностью недоступные",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

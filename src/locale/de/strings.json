@@ -61,7 +61,10 @@
       "EXAMPLES": null,
       "DELETE": "Entfernen",
       "NO-EXPORT": null
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Map-Vorschau",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": null,
     "3D": {
       "TITLE": "Staircasing",
-      "TITLE-TT": "Exportiert eine treppenartige, dreidimensionale Struktur. Schwieriger zu bauen, ermöglicht jedoch das Dreifache an Farben!",
+      "TITLE-TT": null,
       "OFF": "Aus (2D)",
       "CLASSIC": "An (klassisch)",
       "VALLEY": null,
@@ -99,7 +102,9 @@
       "FULL-LIGHT": null,
       "ON": "An",
       "ON-UNOBTAINABLE": "An (Nicht erhältliche)",
-      "FULL-UNOBTAINABLE": null
+      "FULL-UNOBTAINABLE": null,
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

@@ -61,7 +61,10 @@
       "EXAMPLES": "Приклади",
       "DELETE": "Видалити",
       "NO-EXPORT": "Замітка: Кастомні блоки не будуть експортуватись."
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Попередній перегляд мапи",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Накладає сітку, яка показує межі чанків і межі між мапами",
     "3D": {
       "TITLE": "Ступінчатість",
-      "TITLE-TT": "Робить мапу трьохвимірною. Важче будується, але в 3 рази більше кольорів!",
+      "TITLE-TT": null,
       "OFF": "Вимкнено (2D)",
       "CLASSIC": "Ввімкнено (Класичний режим)",
       "VALLEY": "Ввімкнено (Долинний режим)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "Все світле",
       "ON": "Ввімкнено",
       "ON-UNOBTAINABLE": "Ввімкнено (Недоступні)",
-      "FULL-UNOBTAINABLE": "Всі недоступні"
+      "FULL-UNOBTAINABLE": "Всі недоступні",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

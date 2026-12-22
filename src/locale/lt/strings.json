@@ -61,7 +61,10 @@
       "EXAMPLES": "Pavyzdžiai",
       "DELETE": "Trinti",
       "NO-EXPORT": "Pastaba: pasirinktiniai blokai nebus eksportuojami."
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Žemėlapio peržiūra",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Uždengia tinkleliu, kuris rodo 16x16 gabalus ir 1x1 dalis",
     "3D": {
       "TITLE": "Laiptai",
-      "TITLE-TT": "Padaro žemėlapį 3D. Sudėtingiau pastatyti, bet turėsite tris kartus daugiau spalvų!",
+      "TITLE-TT": null,
       "OFF": "Išjungta (2D)",
       "CLASSIC": "Įjungta (Klasikinis)",
       "VALLEY": "Įjungta (Slėnis)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "Visiškai Šviesu",
       "ON": "Įjungta",
       "ON-UNOBTAINABLE": "Įjungta (Nepasiekiama)",
-      "FULL-UNOBTAINABLE": "Visiškai Nepasiekiama"
+      "FULL-UNOBTAINABLE": "Visiškai Nepasiekiama",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

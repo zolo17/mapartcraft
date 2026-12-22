@@ -61,7 +61,10 @@
       "EXAMPLES": null,
       "DELETE": "Supprimer",
       "NO-EXPORT": null
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Aperçu de la map",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Fait apparaître un calque délimitant les maps, et chunks 16x16",
     "3D": {
       "TITLE": "Escaliers",
-      "TITLE-TT": "Rend la map en 3D. Plus dure à construire, mais 3 fois plus de couleurs !",
+      "TITLE-TT": null,
       "OFF": "Off (2D)",
       "CLASSIC": "On (classique)",
       "VALLEY": "On (Vallée)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": null,
       "ON": "On",
       "ON-UNOBTAINABLE": "On (introuvables)",
-      "FULL-UNOBTAINABLE": null
+      "FULL-UNOBTAINABLE": null,
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

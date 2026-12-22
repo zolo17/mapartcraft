@@ -10,11 +10,11 @@ export default defineConfig({
   plugins: [
     react({
       // Only .jsx files contain JSX. Restricting the Babel/react-refresh pass
-      // to them keeps it away from workers/{nbt,mapCanvas}.js, whose function
-      // bodies are stringified at runtime by worker-builder.js.
+      // to them keeps it away from workers/mapCanvas.js, whose function body
+      // is stringified at runtime by worker-builder.js.
       include: "**/*.jsx",
       // jsxRuntime stays at its default ("automatic"). Do NOT set "classic":
-      // faq.jsx and bufferedNumberInput.jsx use JSX without importing React.
+      // bufferedNumberInput.jsx uses JSX without importing React.
     }),
   ],
 
@@ -28,9 +28,9 @@ export default defineConfig({
   },
 
   esbuild: {
-    // Guard-rail, not just the default. keepNames wraps the three `class`
-    // declarations inside nbt.js's worker body in a module-scope __name()
-    // helper, which would break the blob worker.
+    // Guard-rail, not just the default. keepNames would wrap any `class` or
+    // named function declared inside the worker body in a module-scope
+    // __name() helper, which would break the blob worker.
     keepNames: false,
   },
 

@@ -61,7 +61,10 @@
       "EXAMPLES": "Ejemplos",
       "DELETE": "Borrar",
       "NO-EXPORT": "Nota: Los bloques personalizados no serán exportados."
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Vista previa del Mapa",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Muestra una cuadrícula con bordes cada 16x16 y 1x1 chunks",
     "3D": {
       "TITLE": "Escalonado",
-      "TITLE-TT": "Hace el mapa 3D. Más difícil de construir, ¡Pero con 3 veces los colores!",
+      "TITLE-TT": null,
       "OFF": "Apagado (2D)",
       "CLASSIC": "Encendido (clásico)",
       "VALLEY": "Encendido (valle)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "Claro (Creciente Norte-Sur)",
       "ON": "Encendido",
       "ON-UNOBTAINABLE": "Encendido (No obtenibles)",
-      "FULL-UNOBTAINABLE": "Solo colores no obtenibles"
+      "FULL-UNOBTAINABLE": "Solo colores no obtenibles",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

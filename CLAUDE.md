@@ -23,8 +23,6 @@ The dev server serves the app at **<http://localhost:3000/mapartcraft/>**, not a
 
 **There are no tests.** No test files, no test runner, no `npm test` script. CI (`.github/workflows/main.yml`) only builds and deploys to GitHub Pages; it runs neither lint nor tests, and uses Bun rather than npm.
 
-`jszip`, `pako` and `three` are still listed in `package.json` but nothing imports them any more; they were used by the removed export and 3D-viewer code.
-
 ### Python tools
 
 `tools/*.py` are standalone maintenance scripts (stdlib only, no requirements file) for editing the JSON data files — adding blocks, colour sets, Minecraft versions, locale languages, and locale strings. They resolve paths like `../src/components/mapart/json/coloursJSON.json`, so **they must be run with `tools/` as the working directory.** `tools/createTestPaletteNBT.js` is an upstream leftover from the removed NBT export.
@@ -64,7 +62,7 @@ return new Worker(URL.createObjectURL(new Blob([code], { type: "application/java
 Consequences that are easy to violate by accident:
 
 - **The `mapCanvas.js` body must stay entirely self-contained.** It may not import anything or reference any module-scope binding. All state is `var`s declared at the top of the body; all I/O goes through the global `onmessage` / `postMessage`. Lookup tables such as `MapModes` and `coloursJSON` are passed in through the message body, not imported.
-- **Nothing in the build may inject a module-scope helper.** If a transform emits `__name`, `__publicField`, or a spread/iterator helper that the body references, the worker breaks — and only in production, because dev is unminified. Declaring a `class` inside the body is exactly the construct that triggers this (the removed `nbt.js` worker had three).
+- **Nothing in the build may inject a module-scope helper.** If a transform emits `__name`, `__publicField`, or a spread/iterator helper that the body references, the worker breaks — and only in production, because dev is unminified. With `keepNames` on, esbuild would wrap every named function or `class` declared in the body in a module-scope `__name()` call, and `mapCanvas.js` declares many functions.
 - Therefore `vite.config.js` sets `esbuild.keepNames: false` and deliberately **does not set `build.target`** (Vite's default needs no syntax lowering). Do not lower the target and do not add `@vitejs/plugin-legacy`.
 - The body runs as a classic sloppy-mode script, so the bare `onmessage = ...` assignment is legal. Converting to a `{ type: "module" }` worker would require `self.onmessage` instead.
 
@@ -112,7 +110,7 @@ After changing anything in the build config or the worker, verify against a **pr
 
 Only a value of exactly `null` falls back to English. **A key that is missing from a language returns `undefined`** and renders as blank text, so add keys with `tools/addLocaleString.py`, which writes `null` into every other language. `en` must always contain every key or the fallback recurses forever.
 
-The carpet-specific keys (`BLOCK-SELECTION/CARPETS-TITLE`, `SELECT-ALL`, `SELECT-NONE`, `MAP-SETTINGS/3D/TUSK16`, `TUSK32`) currently exist only in `en`, and the other languages still have the old upstream text for `MAP-SETTINGS/3D/TITLE-TT` ("3 times the colors"). Many upstream keys for removed features are still in the locale files.
+When you change the meaning of an existing English string, rerun the tool with `--force --en "<new text>"` for that key. It rewrites `en` and resets every other language to `null`, so outdated translations fall back to the new English. This was done for `MAP-SETTINGS/3D/TITLE-TT`. The carpet-specific keys (`BLOCK-SELECTION/CARPETS-TITLE`, `SELECT-ALL`, `SELECT-NONE`, `MAP-SETTINGS/3D/TUSK16`, `TUSK32`) are not translated yet; they are `null` everywhere except `en`. Many upstream keys for removed features are still in the locale files.
 
 The language is a route parameter, `/:countryCode?`, so `/de` is the German page. There is no other route.
 

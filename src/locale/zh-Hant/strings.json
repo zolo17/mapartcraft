@@ -61,7 +61,10 @@
       "EXAMPLES": "範例",
       "DELETE": "刪除",
       "NO-EXPORT": "提醒：自訂方塊不會被匯出。"
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "地圖預覽",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "在預覽圖中顯示 16*16 的區塊及 1x1 的方格網格。",
     "3D": {
       "TITLE": "階層化",
-      "TITLE-TT": "讓地圖畫變成 3D。更難建造，但色彩範圍能夠擴增三倍！",
+      "TITLE-TT": null,
       "OFF": "關閉 (2D)",
       "CLASSIC": "啟用 (傳統)",
       "VALLEY": "啟用 (山谷)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "全亮",
       "ON": "啟用",
       "ON-UNOBTAINABLE": "啟用 (無法取得)",
-      "FULL-UNOBTAINABLE": "全無法取得"
+      "FULL-UNOBTAINABLE": "全無法取得",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

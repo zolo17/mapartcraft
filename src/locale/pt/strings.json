@@ -61,7 +61,10 @@
       "EXAMPLES": null,
       "DELETE": "Apagar",
       "NO-EXPORT": null
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Pré-Visualização do mapa",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": null,
     "3D": {
       "TITLE": "Escadeado",
-      "TITLE-TT": "Tornar o mapa 3D. Mais difícil de construit mais terá 3 vezes mais cor!",
+      "TITLE-TT": null,
       "OFF": "Desligado (2D)",
       "CLASSIC": "Ligado (classico)",
       "VALLEY": null,
@@ -99,7 +102,9 @@
       "FULL-LIGHT": null,
       "ON": "Ligado",
       "ON-UNOBTAINABLE": "Ligado (inatingíveis)",
-      "FULL-UNOBTAINABLE": null
+      "FULL-UNOBTAINABLE": null,
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

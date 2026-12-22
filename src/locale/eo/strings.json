@@ -61,7 +61,10 @@
       "EXAMPLES": null,
       "DELETE": "Forigi",
       "NO-EXPORT": null
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Mapa antaŭvido",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": null,
     "3D": {
       "TITLE": "Ŝtupigado",
-      "TITLE-TT": "Tio igas la mapon 3D. Estas pli malfacile por konstrui sed triobligas la kvanton de eblaj koloroj!",
+      "TITLE-TT": null,
       "OFF": "Malŝaltita (2D)",
       "CLASSIC": "Ŝaltita (klasika)",
       "VALLEY": null,
@@ -99,7 +102,9 @@
       "FULL-LIGHT": null,
       "ON": "Ŝaltita",
       "ON-UNOBTAINABLE": "Ŝaltita (Malakireblaj)",
-      "FULL-UNOBTAINABLE": null
+      "FULL-UNOBTAINABLE": null,
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

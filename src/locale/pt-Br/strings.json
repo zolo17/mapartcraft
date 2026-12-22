@@ -7,7 +7,7 @@
     "DESCRIPTION": "Um gerador de esquemas e arquivos map.dat do Minecraft"
   },
   "FAQ": {
-    "FAQ": "FAQ (Perguntas frequentes)" ,
+    "FAQ": "FAQ (Perguntas frequentes)",
     "PLEASE-READ-1": "Por-favor verifique o ",
     "PLEASE-READ-2": " antes de fazer qualquer pergunta!",
     "VIDEO-TUTORIAL": "Tutorial em vídeo"
@@ -61,7 +61,10 @@
       "EXAMPLES": "Exemplos",
       "DELETE": "Remover",
       "NO-EXPORT": "Nota: Blocos customizados não serão exportados."
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Pré-visualização do mapa",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Exibe uma grade que mostra 16x16 chunks e pedaços 1x1",
     "3D": {
       "TITLE": "Escadaria",
-      "TITLE-TT": "Transforma o mapa em 3D. Mais difícil de construir, mas com o triplo de cores!",
+      "TITLE-TT": null,
       "OFF": "Desligado (2D)",
       "CLASSIC": "Ligado (Clássico)",
       "VALLEY": "Ligado (Vale)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "Claro",
       "ON": "Ligado",
       "ON-UNOBTAINABLE": "Ligado (não obtenível)",
-      "FULL-UNOBTAINABLE": "Não obtenível"
+      "FULL-UNOBTAINABLE": "Não obtenível",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

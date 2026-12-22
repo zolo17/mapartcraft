@@ -61,7 +61,10 @@
       "EXAMPLES": null,
       "DELETE": "Elimina",
       "NO-EXPORT": null
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Anteprima",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": null,
     "3D": {
       "TITLE": "Staircasing",
-      "TITLE-TT": "Aggiunge due ulteriori tonalità per ogni colore sfruttando le ombreggiature con cui le mappe rappresentano le differenze di quota",
+      "TITLE-TT": null,
       "OFF": "Off (2D)",
       "CLASSIC": "On (classico)",
       "VALLEY": null,
@@ -99,7 +102,9 @@
       "FULL-LIGHT": null,
       "ON": "On",
       "ON-UNOBTAINABLE": "On (non ottenibili)",
-      "FULL-UNOBTAINABLE": null
+      "FULL-UNOBTAINABLE": null,
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

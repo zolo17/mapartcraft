@@ -61,7 +61,10 @@
       "EXAMPLES": null,
       "DELETE": "Usuń",
       "NO-EXPORT": null
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Podgląd mapy",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Nakłada siatkę przedstawiającą fragmenty 16x16 i podziały 1x1",
     "3D": {
       "TITLE": "Rodzaj podbudowy",
-      "TITLE-TT": "Robi mape 3D. Cięższe do zbudowania, ale 3 razy więcej kolorów!",
+      "TITLE-TT": null,
       "OFF": "Wył. (2D)",
       "CLASSIC": "Wł. (Classic)",
       "VALLEY": "Wł. (Valley)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "Full-Jasne",
       "ON": "Wł.",
       "ON-UNOBTAINABLE": "Wł. (Niedostępne)",
-      "FULL-UNOBTAINABLE": "Całkowicie niedostępne"
+      "FULL-UNOBTAINABLE": "Całkowicie niedostępne",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

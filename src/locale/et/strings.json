@@ -61,7 +61,10 @@
       "EXAMPLES": null,
       "DELETE": "Kustuta",
       "NO-EXPORT": null
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Kaardi eelvaade",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "Joonestab ruudustiku mis näitab 16x16 kamakaid ja 1x1 lõhestusi",
     "3D": {
       "TITLE": "Trepitamine",
-      "TITLE-TT": "Teeb kaardi 3Dks. Raskem ehitada, kuid 3 korda rohkem värve!",
+      "TITLE-TT": null,
       "OFF": "Väljas (2D)",
       "CLASSIC": "Sees (klassikaline)",
       "VALLEY": null,
@@ -99,7 +102,9 @@
       "FULL-LIGHT": null,
       "ON": "Sees",
       "ON-UNOBTAINABLE": "Sees (Saavutamatud)",
-      "FULL-UNOBTAINABLE": null
+      "FULL-UNOBTAINABLE": null,
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {

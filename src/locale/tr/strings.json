@@ -61,7 +61,10 @@
       "EXAMPLES": "Örnekler",
       "DELETE": "Sil",
       "NO-EXPORT": "Not: özel bloklar dışa aktarılmayacaktır."
-    }
+    },
+    "CARPETS-TITLE": null,
+    "SELECT-ALL": null,
+    "SELECT-NONE": null
   },
   "MAP-PREVIEW": {
     "TITLE": "Harita önizlemesi",
@@ -91,7 +94,7 @@
     "GRID-OVERLAY-TT": "16x16 chunkları ve 1x1 kesimleri gösteren bir ızgara oluşturur",
     "3D": {
       "TITLE": "Merdiven",
-      "TITLE-TT": "Haritayı 3D yapar. İnşaası daha zor ama 3 kat daha fazla renk!",
+      "TITLE-TT": null,
       "OFF": "Kapalı (2D)",
       "CLASSIC": "Açık (Klasik)",
       "VALLEY": "Açık (Vadi Modu)",
@@ -99,7 +102,9 @@
       "FULL-LIGHT": "Full-Aydınlık",
       "ON": "Açık",
       "ON-UNOBTAINABLE": "Açık (Elde edilemez)",
-      "FULL-UNOBTAINABLE": "Full-Elde edilemez"
+      "FULL-UNOBTAINABLE": "Full-Elde edilemez",
+      "TUSK16": null,
+      "TUSK32": null
     },
     "NBT-SPECIFIC": {
       "WHERE-SUPPORT-BLOCKS": {
